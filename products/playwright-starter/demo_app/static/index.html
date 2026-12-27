@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Demo shop · Sign in</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong>Demo shop</strong></header><main>
+<h1>Sign in</h1>
+<form id="login" novalidate>
+  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username">
+  <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password">
+  <button type="submit">Sign in</button>
+  <p class="err" role="alert" data-testid="login-error"></p>
+</form></main>
+<script>
+document.getElementById('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.querySelector('[data-testid=login-error]'); err.textContent = '';
+  const email = document.getElementById('email').value, password = document.getElementById('password').value;
+  if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
+  const r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+  const b = await r.json();
+  if (r.status === 423) { err.textContent = 'This account is locked. Contact support.'; return; }
+  if (!r.ok) { err.textContent = 'Wrong email or password.'; return; }
+  sessionStorage.setItem('token', b.token); sessionStorage.setItem('cart', '{}'); location.href = '/products.html';
+});
+</script></body></html>

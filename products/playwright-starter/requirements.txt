@@ -1,0 +1,4 @@
+# Pin exact versions in your own copy once you settle (pip freeze > requirements.lock).
+pytest>=8.0,<10
+pytest-playwright>=0.5,<1
+playwright>=1.45,<2

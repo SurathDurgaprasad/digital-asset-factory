@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Asset Factory</title>
+<meta name="claude:search" content="A demo storefront for a small digital template shop selling downloadable files for engineers and small businesses: a test report dashboard, a Playwright test framework, a portfolio website template, a resume kit and an Excel business tracker. Visitors browse products, open live previews, compare licences and bundles, and add items to a cart. Black, white and concrete grey with one yellow accent, like an architect's monograph; similar to a Gumroad or Etsy digital download store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f0f0ed);--mut:light-dark(#55575a,#a9aaa5);
+--con:light-dark(#d8d8d4,#2a2a28);--con2:light-dark(#ececea,#222221);--line:light-dark(#c9c9c4,#3a3a37);--y:#ffe600;--yink:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,Arial,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;text-decoration:none;font-size:17px;display:flex;align-items:center;gap:10px}
+.brand i{width:18px;height:18px;background:var(--ink);display:inline-block}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;text-decoration:none;font:500 15px/1 inherit;border:1px solid transparent;border-radius:2px;cursor:pointer;background:none;color:inherit}
+nav a:hover{background:var(--con2)}
+.btn{border-color:var(--ink);font-weight:500}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.buy{background:var(--y);color:var(--yink);border-color:var(--y);font-weight:700}
+.btn:focus-visible,nav a:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.cartbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:8px;background:var(--ink);color:var(--bg);font-size:12px;border-radius:2px}
+h1,h2,h3{font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);letter-spacing:-.01em}
+h2{font-size:clamp(26px,3vw,36px)}
+h3{font-size:20px}
+.mut{color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:40px;align-items:end;padding:56px 0 40px}
+.hero p{font-size:18px;max-width:34em}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.plate{background:var(--con);padding:18px;position:relative}
+.plate .cap{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-top:10px;color:var(--mut)}
+.frame{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:top}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:32px}}
+.band{background:var(--con2);padding:56px 0;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.card{background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column}
+.card .frame{aspect-ratio:4/3;border:0;border-bottom:1px solid var(--line)}
+.card .b{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .price{font-size:22px;font-weight:700}
+.card .row{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.card .row .btn{flex:1}
+.kind{font-size:13px;color:var(--mut)}
+.bundles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.bundle{border:1px solid var(--ink);padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.bundle .p{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bundle .p b{font-size:34px;font-weight:700}
+.bundle .p s{color:var(--mut)}
+.save{background:var(--y);color:var(--yink);font-weight:700;font-size:13px;padding:3px 8px}
+ul.ticks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.ticks li{padding-left:26px;position:relative}
+ul.ticks li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:2px;background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:14px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;font-size:17px}
+details p{margin:0 0 14px;max-width:70ch}
+footer{padding:36px 0 48px;font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+/* product view */
+.pv{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;padding:36px 0 56px}
+@media(max-width:900px){.pv{grid-template-columns:minmax(0,1fr)}}
+.pv .side{display:flex;flex-direction:column;gap:18px}
+.pv .price{font-size:34px;font-weight:700;line-height:1}
+.claims{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.claims li{border-left:3px solid var(--ink);padding:2px 0 2px 12px}
+.specs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
+.specs dt{color:var(--mut)}.specs dd{margin:0}
+.files{font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--con2);padding:14px;margin:0;white-space:pre}
+.code{background:#111;color:#e8e8e4;font:13px/1.55 ui-monospace,Consolas,monospace;padding:18px;margin:0;height:100%;overflow:auto;white-space:pre}
+.code .k{color:#ffe600}.code .c{color:#8b8d88}.code .g{color:#7ee2a8}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tabs button{min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* sheet mock */
+.sheet{position:absolute;inset:0;background:#fff;color:#1f2a37;font:11px/1.3 Arial,sans-serif;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sheet .t{font-size:15px;font-weight:700}
+.sheet .k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sheet .k div{background:#e6f2f1;padding:6px}.sheet .k b{display:block;color:#0f766e;font-size:14px}
+.sheet .k span{display:block;background:#1f2a37;color:#fff;font-size:9px;padding:2px 4px;margin:-6px -6px 4px}
+.sheet table{font-size:10px}.sheet th{background:#0f766e;color:#fff;padding:3px 4px;font-size:9px}.sheet td{padding:2px 4px;border-bottom:1px solid #e5e7eb}
+.sheet .bars{display:flex;align-items:flex-end;gap:4px;height:60px;border-bottom:1px solid #d1d5db}
+.sheet .bars i{flex:1;background:#0f766e}.sheet .bars i.x{background:#94a3b8}
+.tabsx{display:flex;gap:2px;margin-top:auto}.tabsx span{background:#e5e7eb;padding:2px 8px;font-size:9px}.tabsx span.on{background:#0f766e;color:#fff}
+/* drawer & dialog */
+dialog{border:1px solid var(--ink);padding:0;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog .in{padding:24px;display:grid;gap:14px}
+.line{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.x{min-height:44px;min-width:44px;border:0;background:none;color:inherit;cursor:pointer;font-size:20px}
+.note{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i aria-hidden="true"></i>Digital Asset Factory</a>
+  <nav aria-label="Main">
+    <a href="#products">Products</a><a href="#bundles">Bundles</a><a href="#licences">Licences</a><a href="#faq">FAQ</a>
+    <button class="btn cartbtn" id="cartBtn" type="button" aria-label="Cart">Cart<b id="cartCount">0</b></button>
+  </nav>
+</div></header>
+
+<main id="home-view">
+  <section class="wrap hero">
+    <div>
+      <h1>Tools engineers and small businesses use on Monday morning.</h1>
+      <p class="mut">Test automation frameworks, report dashboards, website and resume templates, and spreadsheets. Each one is built by an independent automation engineer, and each comes with a usage guide and a plain-English licence.</p>
+      <div class="acts"><a class="btn dark" href="#products">Browse 5 products</a><a class="btn" href="#p-testlens">Open a live preview</a></div>
+    </div>
+    <figure class="plate" style="margin:0">
+      <div class="frame" data-scale="1280"><iframe src="demos/testlens/report.html" title="TestLens sample report preview" width="1280" height="800" loading="eager" tabindex="-1"></iframe></div>
+      <figcaption class="cap"><span>TestLens report built from a sample checkout suite</span><a href="#p-testlens">₹1,500 · View</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="band" id="products"><div class="wrap">
+    <div class="head"><h2>Products</h2><span class="mut">Instant download after purchase. Prices in rupees.</span></div>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section class="wrap" id="bundles" style="padding:56px 20px">
+    <div class="head"><h2>Bundles</h2><span class="mut">Same files, one licence each, a lower price.</span></div>
+    <div class="bundles" id="bundleList"></div>
+  </section>
+
+  <section class="band" id="licences"><div class="wrap">
+    <div class="head"><h2>What each licence lets you do</h2></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Product</th><th>Licence</th><th>You can</th><th>You can't</th></tr></thead>
+      <tbody id="licRows"></tbody>
+    </table></div>
+    <p class="note" style="margin-top:14px">Every licence: no warranty, liability limited to the price paid, and you can't resell or share the files themselves. The full text is in LICENSE.txt inside each download.</p>
+  </div></section>
+
+  <section class="wrap" id="faq" style="padding:56px 20px">
+    <div class="head"><h2>Questions</h2><span class="note">Draft answers for the demo</span></div>
+    <div id="faqList"></div>
+  </section>
+</main>
+
+<main id="product-view" hidden></main>
+
+<footer><div class="wrap">
+  <p>Digital Asset Factory · demo store. Buy buttons don't take payment yet. Sample people, companies and figures inside the previews are fictional.</p>
+</div></footer>
+
+<dialog id="cartDlg" aria-labelledby="cartTitle"><div class="in">
+  <div class="line" style="border:0;padding:0"><h3 id="cartTitle">Your cart</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div id="cartLines"></div>
+  <div class="line"><strong>Total</strong><strong id="cartTotal">₹0</strong></div>
+  <button class="btn buy" type="button" id="checkout">Checkout</button>
+  <p class="note">Demo store: checkout isn't connected to a payment provider yet.</p>
+</div></dialog>
+
+<dialog id="demoDlg" aria-labelledby="demoTitle"><div class="in">
+  <div class="line" style="border:0;padding:0"><h3 id="demoTitle">Checkout isn't live yet</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <p id="demoText" style="margin:0"></p>
+  <p class="note" style="margin:0">When the store opens, this button will take you to a secure checkout and email your download link straight after payment.</p>
+  <button class="btn dark" type="button" data-close>Keep browsing</button>
+</div></dialog>
+
+<script>
+{
+const P = [
+  {id:'testlens', name:'TestLens', kind:'HTML test report dashboard', price:1500, lic:'Team', file:'testlens-v1.0.0.zip · 23 KB',
+   line:'Turn JUnit XML into one report your whole team can read.',
+   claims:['Reads the JUnit XML your runner already writes: pytest, Playwright, Jest, Maven, Robot','One self-contained HTML file: opens offline, attaches to any CI run','Pass-rate trend and flaky-test tags across your last 30 runs'],
+   preview:{type:'frame', src:'demos/testlens/report.html', w:1280}, live:'demos/testlens/report.html',
+   specs:[['Needs','Python 3.8 or later, no packages'],['Input','JUnit XML or a simple JSON format'],['Output','One HTML file, light and dark themes'],['Version','1.0.0, 26 Dec 2026']],
+   files:'testlens.py\ntemplate/report-template.html\nsamples/checkout-suite.xml\nsamples/sample-report.html\ntests/test_testlens.py\nREADME.md  LICENSE.txt  CHANGELOG.md'},
+  {id:'playwright', name:'Playwright Python Starter', kind:'Test automation framework', price:3000, lic:'Team', file:'playwright-python-starter-v1.0.0.zip · 25 KB',
+   line:'Page objects, API tests, CI and Docker, ready on day one.',
+   claims:['22 example tests run straight away against a bundled demo shop','Page objects, API client, data-driven cases and environment config already wired','GitHub Actions workflow and Dockerfile; screenshot, video and trace on every failure'],
+   preview:{type:'code'},
+   specs:[['Needs','Python 3.9+, pytest, Playwright'],['Browsers','Chromium by default; Firefox and WebKit'],['CI','GitHub Actions workflow included'],['Version','1.0.0, 26 Dec 2026']],
+   files:'config/settings.py  local.env  staging.env.example\npages/base_page.py  login_page.py  products_page.py  cart_page.py\napi/client.py\ndata/login_cases.json  cart_cases.csv\ntests/ui/  tests/api/  tests/conftest.py\ndemo_app/  (bundled shop + JSON API)\n.github/workflows/tests.yml  Dockerfile  Makefile  pytest.ini\nREADME.md  LICENSE.txt  CHANGELOG.md'},
+  {id:'aurora', name:'Aurora Portfolio', kind:'Animated portfolio website template', price:2000, lic:'Commercial', file:'aurora-portfolio-v1.0.0.zip · 22 KB',
+   line:'A one-page portfolio that looks hand-built, without a framework.',
+   claims:['Edit one file, content.js, to make it yours: text, projects, skills, colour','Particle hero, typed role, project filters, light and dark; motion turns off for people who ask for less','No frameworks and no CDN: host it free on GitHub Pages, Netlify or any static host'],
+   preview:{type:'frame', src:'demos/portfolio/index.html', w:1280}, live:'demos/portfolio/index.html',
+   specs:[['Built with','HTML, CSS and plain JavaScript'],['Works','Opens straight from the folder, no build step'],['Sections','Hero, about, skills, projects, experience, contact'],['Version','1.0.0, 26 Dec 2026']],
+   files:'index.html\ncss/style.css\njs/content.js   (all your text lives here)\njs/main.js\nassets/mark.svg\nREADME.md  LICENSE.txt  CHANGELOG.md'},
+  {id:'clearpath', name:'ClearPath Resume Kit', kind:'ATS-friendly resume templates', price:300, lic:'Personal', file:'clearpath-resume-kit-v1.0.0.zip · 561 KB',
+   line:'Two Word styles and a print-ready HTML resume, with a guide that tells you what to write.',
+   claims:['Single-column Word files in two styles that applicant tracking systems read cleanly','Print-ready HTML version for a tidy PDF from any browser','Writing guide with six before-and-after bullets for QA and automation roles'],
+   preview:{type:'img', src:'demos/resume/preview-page1.png', alt:'First page of the ClearPath classic resume with sample content'}, live:'demos/resume/resume.html',
+   alt2:{src:'demos/resume/preview-modern-page1.png', alt:'First page of the ClearPath modern resume'},
+   specs:[['Formats','.docx (2 styles), .html, .pdf'],['Opens in','Word, Google Docs, LibreOffice'],['Page','A4, 1 to 2 pages'],['Version','1.0.0, 26 Dec 2026']],
+   files:'resume.docx\nresume-modern.docx\nresume.html  resume.css\nresume.pdf\nwriting-guide.md\npreview-page1.png  preview-modern-page1.png\nREADME.md  LICENSE.txt  CHANGELOG.md'},
+  {id:'smallbiz', name:'SmallBiz Tracker', kind:'Excel sales, GST and stock tracker', price:400, lic:'Single business', file:'smallbiz-tracker-v1.0.0.zip · 51 KB',
+   line:'Sales, expenses, GST and stock for a small Indian business in one workbook.',
+   claims:['Type sales and bills; profit and net GST payable fill in by month','Stock counts update from your sales, with Reorder and Out of stock flags','Works in Excel, LibreOffice and Google Sheets, with no macros'],
+   preview:{type:'sheet'},
+   specs:[['Sheets','Start Here, Dashboard, Sales, Expenses, Inventory, Settings'],['Rows','500 ready rows per sheet'],['Opens in','Excel 2010+, LibreOffice 7+, Google Sheets'],['Version','1.0.0, 26 Dec 2026']],
+   files:'SmallBiz-Tracker-v1.0.0.xlsx\nREADME.md  LICENSE.txt  CHANGELOG.md'}
+];
+const B = [
+  {id:'qa', name:'QA Automation Bundle', price:3800, items:['playwright','testlens'], blurb:'The Playwright starter with TestLens already wired in, so every CI run publishes a readable report.'},
+  {id:'all', name:'Everything Bundle', price:5500, items:P.map(p => p.id), blurb:'All five products. Good for a freelancer who builds for clients and for themselves.'}
+];
+const LIC = {
+  'Team':['Use and change it inside one company or one client engagement, any number of projects and pipelines','Resell it, publish it in a public repository, or turn it into another product'],
+  'Commercial':['Build unlimited personal and client websites with it, and change it freely','Resell or share the template files as a template or theme'],
+  'Personal':['Make resumes for yourself, or for clients if you write resumes for a living','Resell or share the template files'],
+  'Single business':['Use and change it for one business, all its staff and branches','Resell or share the workbook as a template']
+};
+const FAQ = [
+  ['How do I get the files?', 'Straight after payment you get a download link on screen and by email. Each product is one zip file with the files, a README usage guide and the licence.'],
+  ['Do I need to install anything?', 'The website, resume and Excel templates open in tools you already have. TestLens needs Python 3.8 or later. The Playwright starter needs Python 3.9 or later; its README walks through the three install commands.'],
+  ['Can I use these for client work?', 'Yes. The portfolio template is licensed for unlimited client sites, and the Team licences cover one client engagement each. The table above has the details.'],
+  ['Will I get updates?', 'Fixes within version 1 are free: you download the latest copy from the same link.'],
+  ['Do you give GST invoices?', 'An invoice comes with every order. Add your GSTIN at checkout to have it printed on the invoice.']
+];
+const BY = Object.fromEntries(P.map(p => [p.id, p]));
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const sheetMock = () => `<div class="sheet" aria-hidden="true"><div class="t">Dashboard</div><div class="mut" style="font-size:9px;color:#6b7280">Sunrise Traders · sample year of entries</div>
+  <div class="k"><div><span>Sales (excl. GST)</span><b>₹4,86,200</b></div><div><span>Profit</span><b>₹1,12,450</b></div><div><span>Net GST payable</span><b>₹14,980</b></div></div>
+  <div class="bars">${[38,52,47,61,58,72,66,80,74,69,83,90].map((h,i) => `<i style="height:${h}%"></i><i class="x" style="height:${Math.round(h*.72)}%"></i>`).join('')}</div>
+  <table><tr><th>Month</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr>${[['Apr 2026','31,400','24,100','7,300'],['May 2026','42,900','30,250','12,650'],['Jun 2026','38,600','28,900','9,700']].map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
+  <div class="tabsx"><span>Start Here</span><span class="on">Dashboard</span><span>Sales</span><span>Expenses</span><span>Inventory</span></div></div>`;
+const codeMock = () => `<pre class="code" aria-label="Example test from the framework and a test run"><span class="c"># tests/ui/test_cart.py</span>
+<span class="k">@pytest.mark.regression</span>
+<span class="k">@pytest.mark.parametrize</span>("case", load_csv("cart_cases.csv"))
+<span class="k">def</span> test_cart_total(signed_in, case):
+    signed_in.add_to_cart(case["product"], times=int(case["qty"]))
+    cart = signed_in.go_to_cart()
+    expect(cart.total).to_have_text(case["expected_total"])
+
+<span class="c">$ python -m pytest -m api</span>
+...........                                    [100%]
+<span class="g">11 passed</span>, 11 deselected in 0.99s
+<span class="c">junit.xml, screenshots, videos and traces in test-results/</span></pre>`;
+const preview = (p, big) => {
+  const v = p.preview;
+  if (v.type === 'frame') return `<div class="frame" data-scale="${v.w}"${big ? ' style="aspect-ratio:16/10"' : ''}><iframe src="${v.src}" title="${esc(p.name)} preview" width="${v.w}" height="${Math.round(v.w*.75)}" loading="lazy" tabindex="-1"></iframe></div>`;
+  if (v.type === 'img') return `<div class="frame"><img src="${v.src}" alt="${esc(v.alt)}" loading="lazy" id="${big ? 'bigImg' : ''}"></div>`;
+  if (v.type === 'sheet') return `<div class="frame">${sheetMock()}</div>`;
+  return `<div class="frame" style="background:#111">${codeMock()}</div>`;
+};
+
+document.getElementById('grid').innerHTML = P.map(p => `<article class="card">${preview(p)}<div class="b">
+  <span class="kind">${esc(p.kind)}</span><h3>${esc(p.name)}</h3><p class="mut" style="margin:0">${esc(p.line)}</p>
+  <span class="price">${inr(p.price)}</span>
+  <div class="row"><a class="btn" href="#p-${p.id}">Details</a><button class="btn dark" type="button" data-add="${p.id}">Add to cart</button></div></div></article>`).join('');
+
+document.getElementById('bundleList').innerHTML = B.map(b => {
+  const full = b.items.reduce((s, id) => s + BY[id].price, 0);
+  return `<article class="bundle"><h3>${esc(b.name)}</h3><p class="mut" style="margin:0">${esc(b.blurb)}</p>
+  <ul class="ticks">${b.items.map(id => `<li>${esc(BY[id].name)} <span class="mut">· ${inr(BY[id].price)}</span></li>`).join('')}</ul>
+  <div class="p"><b>${inr(b.price)}</b><s>${inr(full)}</s><span class="save">Save ${inr(full - b.price)}</span></div>
+  <button class="btn buy" type="button" data-add="b-${b.id}">Add bundle to cart</button></article>`;
+}).join('');
+
+document.getElementById('licRows').innerHTML = P.map(p => `<tr><td><a href="#p-${p.id}">${esc(p.name)}</a></td><td>${esc(p.lic)}</td><td>${esc(LIC[p.lic][0])}</td><td>${esc(LIC[p.lic][1])}</td></tr>`).join('');
+document.getElementById('faqList').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+// ---- scaled iframes
+const fit = () => document.querySelectorAll('.frame[data-scale]').forEach(f => {
+  const ifr = f.querySelector('iframe'); const w = +f.dataset.scale; const s = f.clientWidth / w;
+  ifr.style.transform = `scale(${s})`; ifr.height = Math.ceil(f.clientHeight / s);
+});
+const ro = new ResizeObserver(fit);
+const watch = () => document.querySelectorAll('.frame[data-scale]').forEach(f => ro.observe(f));
+
+// ---- product view
+const pv = document.getElementById('product-view'), home = document.getElementById('home-view');
+const showProduct = p => {
+  pv.innerHTML = `<div class="wrap"><a class="back" href="#products">← All products</a><div class="pv">
+    <div>${preview(p, true)}
+      ${p.alt2 ? `<div class="tabs" role="group" aria-label="Resume style"><button class="btn" type="button" aria-pressed="true" data-img="${p.preview.src}" data-alt="${esc(p.preview.alt)}">Classic</button><button class="btn" type="button" aria-pressed="false" data-img="${p.alt2.src}" data-alt="${esc(p.alt2.alt)}">Modern</button></div>` : ''}
+      ${p.live ? `<p style="margin-top:12px"><a href="${p.live}" target="_blank" rel="noopener">Open the full live preview</a> <span class="mut">· sample content</span></p>` : ''}
+      <h3 style="margin:28px 0 10px">What's in the download</h3><pre class="files">${esc(p.files)}</pre>
+    </div>
+    <div class="side"><span class="kind">${esc(p.kind)}</span><h1>${esc(p.name)}</h1><p class="mut" style="margin:0;font-size:18px">${esc(p.line)}</p>
+      <ul class="claims">${p.claims.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+      <div class="price">${inr(p.price)}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn buy" type="button" data-buy="${p.id}">Buy now</button><button class="btn" type="button" data-add="${p.id}">Add to cart</button></div>
+      <p class="note" style="margin:0">${esc(p.file)} · ${esc(p.lic)} licence: ${esc(LIC[p.lic][0].toLowerCase())}.</p>
+      <dl class="specs">${p.specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      ${B.filter(b => b.items.includes(p.id) && b.items.length < 5).map(b => `<p class="note" style="margin:0">Also in the <a href="#bundles">${esc(b.name)}</a> for ${inr(b.price)}.</p>`).join('')}
+    </div></div></div>`;
+  home.hidden = true; pv.hidden = false; scrollTo(0, 0); watch(); fit();
+};
+const route = () => {
+  const h = location.hash.slice(1);
+  const p = h.startsWith('p-') && BY[h.slice(2)];
+  if (p) return showProduct(p);
+  pv.hidden = true; home.hidden = false; watch(); requestAnimationFrame(fit);
+  if (h && h !== 'home') document.getElementById(h)?.scrollIntoView();
+};
+addEventListener('hashchange', route);
+
+// ---- cart (kept in this browser only)
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('daf-cart') || '[]').filter(id => BY[id] || B.some(b => 'b-' + b.id === id)); } catch (e) {}
+const item = id => id.startsWith('b-') ? (b => ({name:b.name, price:b.price}))(B.find(b => 'b-' + b.id === id)) : BY[id];
+const save = () => { try { localStorage.setItem('daf-cart', JSON.stringify(cart)); } catch (e) {} };
+const drawCart = () => {
+  document.getElementById('cartCount').textContent = cart.length;
+  document.getElementById('cartLines').innerHTML = cart.length ? cart.map((id, i) => `<div class="line"><span>${esc(item(id).name)}</span><span>${inr(item(id).price)} <button class="x" type="button" data-rm="${i}" aria-label="Remove ${esc(item(id).name)}">×</button></span></div>`).join('') : '<p class="mut" style="margin:0">Your cart is empty.</p>';
+  document.getElementById('cartTotal').textContent = inr(cart.reduce((s, id) => s + item(id).price, 0));
+  document.getElementById('checkout').disabled = !cart.length;
+};
+const cartDlg = document.getElementById('cartDlg'), demoDlg = document.getElementById('demoDlg');
+const openDemo = text => { document.getElementById('demoText').textContent = text; demoDlg.showModal(); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.add) { if (!cart.includes(t.dataset.add)) cart.push(t.dataset.add); save(); drawCart(); cartDlg.showModal(); }
+  else if (t.dataset.rm) { cart.splice(+t.dataset.rm, 1); save(); drawCart(); }
+  else if (t.dataset.buy) openDemo(`${BY[t.dataset.buy].name} costs ${inr(BY[t.dataset.buy].price)}. Payment isn't switched on in this demo, so nothing was charged.`);
+  else if (t.id === 'checkout') { cartDlg.close(); openDemo(`Your cart total is ${inr(cart.reduce((s, id) => s + item(id).price, 0))}. Payment isn't switched on in this demo, so nothing was charged.`); }
+  else if (t.id === 'cartBtn') { drawCart(); cartDlg.showModal(); }
+  else if ('close' in t.dataset) t.closest('dialog').close();
+  else if (t.dataset.img) { const img = document.getElementById('bigImg'); img.src = t.dataset.img; img.alt = t.dataset.alt; t.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
+});
+drawCart(); route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Digital Asset Factory — Team Licence
+Product: TestLens v1.0.0
+You may: use and modify TestLens inside one company or one client engagement, in any number of projects, repositories and CI pipelines; share the reports it generates with anyone.
+You may not: resell, redistribute, sublicense or publish TestLens itself (modified or not) as a tool, template or part of another product or marketplace listing; publish it in a public repository.
+No warranty: provided as is, without warranty of any kind. The seller's total liability is limited to the price paid.
+Copyright (c) 2026 Digital Asset Factory. All rights reserved except as licensed above.
