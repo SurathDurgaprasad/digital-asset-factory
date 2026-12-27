@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Task Board</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 30rem; margin: 3rem auto; padding: 0 1rem; color: #13233a; }
+    label { display: block; margin-top: .75rem; }
+    input { width: 100%; padding: .5rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: .5rem 1rem; }
+    [role=alert] { color: #b3261e; margin-top: .75rem; }
+    [hidden] { display: none; }
+    li { padding: .25rem 0; }
+    li.done span { text-decoration: line-through; color: #6b7785; }
+  </style>
+</head>
+<body>
+  <!-- A self-contained demo app so the starter's tests run with no server and no account. -->
+  <section id="login">
+    <h1>Sign in</h1>
+    <form id="login-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <button type="submit">Sign in</button>
+      <p id="login-error" role="alert" hidden></p>
+    </form>
+    <p>Demo account: <code>tester@example.com</code> / <code>demo-pass-123</code></p>
+  </section>
+
+  <section id="board" hidden>
+    <h1>Task board</h1>
+    <p id="welcome"></p>
+    <form id="task-form">
+      <label for="task">New task</label>
+      <input id="task" type="text">
+      <button type="submit">Add task</button>
+    </form>
+    <p id="count" aria-live="polite">0 open tasks</p>
+    <ul id="tasks" aria-label="Tasks"></ul>
+    <button id="logout" type="button">Sign out</button>
+  </section>
+
+  <script>
+    const DEMO = { email: 'tester@example.com', password: 'demo-pass-123' };
+    const $ = (id) => document.getElementById(id);
+    const tasks = [];
+
+    function render() {
+      const list = $('tasks');
+      list.innerHTML = '';
+      tasks.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.className = t.done ? 'done' : '';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = t.done;
+        box.setAttribute('aria-label', `Mark "${t.text}" done`);
+        box.addEventListener('change', () => { tasks[i].done = box.checked; render(); });
+        const span = document.createElement('span');
+        span.textContent = t.text;
+        li.append(box, ' ', span);
+        list.append(li);
+      });
+      const open = tasks.filter((t) => !t.done).length;
+      $('count').textContent = `${open} open task${open === 1 ? '' : 's'}`;
+    }
+
+    $('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      const error = $('login-error');
+      // Small delay, like a real network call, so tests must wait properly.
+      setTimeout(() => {
+        if (!email || !password) {
+          error.textContent = 'Enter your email and password.';
+          error.hidden = false;
+        } else if (email !== DEMO.email || password !== DEMO.password) {
+          error.textContent = 'Email or password is incorrect.';
+          error.hidden = false;
+        } else {
+          error.hidden = true;
+          $('login').hidden = true;
+          $('board').hidden = false;
+          $('welcome').textContent = `Signed in as ${email}`;
+        }
+      }, 150);
+    });
+
+    $('task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('task').value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      $('task').value = '';
+      render();
+    });
+
+    $('logout').addEventListener('click', () => {
+      tasks.length = 0;
+      render();
+      $('board').hidden = true;
+      $('login').hidden = false;
+    });
+  </script>
+</body>
+</html>

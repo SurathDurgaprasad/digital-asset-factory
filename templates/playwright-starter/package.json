@@ -1,0 +1,15 @@
+{
+  "name": "playwright-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Playwright + TypeScript starter: page objects, fixtures, retries and traces.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "@types/node": "^24.0.0"
+  }
+}

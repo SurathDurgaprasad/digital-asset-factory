@@ -1,0 +1,86 @@
+{
+  "currency": "INR",
+  "pricingNotes": "Rounded rupee prices (new seller: rounded prices signal quality). Bundle discounts stay at or under 40%.",
+  "maxBundleDiscountPercent": 40,
+  "products": [
+    {
+      "id": "testlens",
+      "name": "TestLens",
+      "tagline": "Test cases, defects and traceability in one workbook, plus a test plan and bug report you can hand to anyone.",
+      "priceInr": 800,
+      "format": "XLSX + 2 DOCX",
+      "claims": [
+        "Status, priority and severity are dropdowns, so filters never break on a typo.",
+        "The traceability matrix counts linked, passed and failed cases for each requirement by formula.",
+        "A 14-section test plan and a bug report template that use the same IDs as the workbook."
+      ],
+      "files": ["TestLens_Workbook.xlsx", "TestLens_Test_Plan_Template.docx", "TestLens_Bug_Report_Template.docx", "README.txt", "LICENSE.txt"],
+      "preview": "assets/previews/testlens.png"
+    },
+    {
+      "id": "excel-tracker",
+      "name": "Excel tracker",
+      "tagline": "A test execution tracker whose dashboard counts pass, fail and blocked runs as you type.",
+      "priceInr": 500,
+      "format": "XLSX",
+      "claims": [
+        "Dashboard totals and pass rate are formulas over the execution log, not pasted numbers.",
+        "Two charts: results by status and results by module.",
+        "Status cells colour themselves: green pass, red fail, amber blocked."
+      ],
+      "files": ["QA_Execution_Tracker.xlsx", "README.txt", "LICENSE.txt"],
+      "preview": "assets/previews/excel-tracker.png"
+    },
+    {
+      "id": "qa-resume-kit",
+      "name": "QA resume kit",
+      "tagline": "Two resume layouts for QA engineers, an ATS keyword checklist and a guide to writing bullets that show results.",
+      "priceInr": 600,
+      "format": "4 DOCX",
+      "claims": [
+        "Two layouts: a one-column classic for job portals that parse resumes, and a two-column modern one for referrals.",
+        "A keyword checklist grouped by manual, automation, API, performance and tools.",
+        "A bullet guide with weak-to-strong rewrites using action, method and result."
+      ],
+      "files": ["QA_Resume_Classic.docx", "QA_Resume_Modern.docx", "ATS_Keyword_Checklist.docx", "Bullet_Writing_Guide.docx", "README.txt", "LICENSE.txt"],
+      "preview": "assets/previews/qa-resume-kit.png"
+    },
+    {
+      "id": "playwright-starter",
+      "name": "Playwright starter",
+      "tagline": "A minimal Playwright + TypeScript project that passes on the first run: page objects, fixtures, retries and traces.",
+      "priceInr": 1000,
+      "format": "Project template (ZIP)",
+      "claims": [
+        "Runs against a demo page shipped in the template, so the first run needs no server or account.",
+        "Retries and trace-on-first-retry are set in the config; a GitHub Actions workflow is included.",
+        "Page object and fixture patterns you can copy for your own app."
+      ],
+      "files": ["package.json", "playwright.config.ts", "tsconfig.json", "README.md", ".gitignore", "demo-app/index.html", "pages/LoginPage.ts", "pages/TaskBoardPage.ts", "fixtures/test-fixtures.ts", "tests/login.spec.ts", ".github/workflows/playwright.yml", "LICENSE.txt"],
+      "preview": "assets/previews/playwright-starter.png"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "starter-bundle",
+      "name": "Starter bundle",
+      "summary": "For a tester setting up a project: write cases in TestLens, then track runs in the tracker.",
+      "products": ["testlens", "excel-tracker"],
+      "priceInr": 1000
+    },
+    {
+      "id": "career-bundle",
+      "name": "Career bundle",
+      "summary": "For a tester moving into automation: a resume that says so and a project that proves it.",
+      "products": ["qa-resume-kit", "playwright-starter"],
+      "priceInr": 1200
+    },
+    {
+      "id": "all-in",
+      "name": "All-in",
+      "summary": "Every template in the shop.",
+      "products": ["testlens", "excel-tracker", "qa-resume-kit", "playwright-starter"],
+      "priceInr": 2000
+    }
+  ]
+}

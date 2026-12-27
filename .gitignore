@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output (regenerate with npm run build:assets)
+dist/
+site/data/catalog.js
+
+# test output
+.tmp/
+test-results/
+playwright-report/
+
+# secrets
+.env
+.env.*
+!.env.example
+output/
+.wrangler/

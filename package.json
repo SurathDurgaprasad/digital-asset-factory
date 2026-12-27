@@ -1,0 +1,22 @@
+{
+  "name": "digital-asset-factory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Storefront and build pipeline for downloadable QA templates and bundles (payments disabled stub).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:assets": ".venv\\Scripts\\python.exe build\\build_assets.py && node scripts/render-previews.js",
+    "test": "npm run test:node && npm run test:py && npm run test:starter && npm run test:e2e",
+    "test:node": "node --test \"tests/node/*.test.js\"",
+    "test:py": ".venv\\Scripts\\python.exe -m pytest tests/python -q",
+    "test:starter": "node scripts/run-starter-test.js",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.js",
+    "serve": "node scripts/serve.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}
