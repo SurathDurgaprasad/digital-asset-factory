@@ -1,3 +1,14 @@
-:root{color-scheme:light dark}body{margin:0;font:16px/1.6 system-ui,Arial,sans-serif}main{max-width:720px;margin:0 auto;padding:40px 20px 60px}
-h1{font-weight:500;font-size:32px;line-height:1.1}h2{font-weight:500;font-size:20px;margin-top:28px}a{color:inherit}
-.draft{background:#ffe600;color:#111;padding:12px 14px;font-weight:600}.mut{opacity:.7}
+/* Legal pages: same identity as the store (css/styles.css), kept small and standalone. */
+:root{color-scheme:light dark;--bg:#fff6fa;--tx:#1a0e14;--mut:#5e4552;--ln:#ebcfdc}
+@media (prefers-color-scheme:dark){:root{--bg:#170c14;--tx:#f8eaf1;--mut:#cdb4c2;--ln:#4a2c3e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 Archivo,"Segoe UI",system-ui,Arial,sans-serif;border-top:12px solid #d6146e}
+main{max-width:720px;margin:0 auto;padding:40px 20px 72px}
+h1{font-weight:850;font-stretch:125%;font-size:clamp(34px,6vw,48px);line-height:1;letter-spacing:-.015em;margin:28px 0 8px}
+h2{font-weight:800;font-stretch:112%;font-size:21px;line-height:1.2;margin:32px 0 8px;padding-top:18px;border-top:2px solid var(--ln)}
+ul{padding-left:1.2rem}li+li{margin-top:6px}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.draft{background:#ffb627;color:#1a0e14;padding:14px 18px;border-radius:16px;font-weight:650}
+.mut{color:var(--mut)}
+p.mut:last-child a{display:inline-flex;align-items:center;min-height:44px}
