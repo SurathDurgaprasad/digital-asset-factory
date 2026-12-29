@@ -1,19 +1,24 @@
 'use strict';
 /**
- * Local preview server (127.0.0.1 only): serves site/, a disabled checkout API and the signed
- * download stub. `npm run serve`, stop with Ctrl+C. Reads DOWNLOAD_SIGNING_SECRET and PAYMENT_*
+ * Local preview server (127.0.0.1 only): serves site/ plus the store API in src/store-api.js
+ * (the same code the Cloudflare Worker runs). Checkout stays off unless PAYMENT_PROVIDER=razorpay
+ * and Razorpay keys are set. `npm run serve`, stop with Ctrl+C. Reads DOWNLOAD_SIGNING_SECRET and PAYMENT_*
  * from the environment (or a local .env file); nothing is hardcoded.
  */
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createDeliveryService } = require('../src/delivery/delivery.js');
-const { getPaymentProvider } = require('../src/payments/index.js');
+const { Readable } = require('node:stream');
+const { createStoreApi } = require('../src/store-api.js');
 const catalog = require('../config/catalog.json');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json' };
+const DIST = path.join(ROOT, 'dist');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8',
+};
 
 function loadDotEnv(file = path.join(ROOT, '.env')) {
   const env = {};
@@ -30,34 +35,35 @@ function send(res, status, body, type = 'text/plain; charset=utf-8') {
   res.end(body);
 }
 
-function createAppServer({ env = { ...loadDotEnv(), ...process.env } } = {}) {
-  let delivery = null;
-  try {
-    delivery = createDeliveryService({ env, catalog, distDir: path.join(ROOT, 'dist') });
-  } catch (e) {
-    console.warn(`Download links disabled: ${e.message}`);
-  }
-  const payments = getPaymentProvider(env);
+function createAppServer({ env = { ...loadDotEnv(), ...process.env }, fetch } = {}) {
+  const api = createStoreApi({
+    env,
+    catalog,
+    fetch,
+    getFile: async (assetId) => {
+      const file = path.join(DIST, 'zips', `${assetId}.zip`);
+      return fs.existsSync(file) ? fs.readFileSync(file) : null;
+    },
+  });
+  if (!api.delivery) console.warn('Download links disabled: set DOWNLOAD_SIGNING_SECRET (see .env.example).');
 
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
+    const url = new URL(req.url, 'http://127.0.0.1');
 
-    if (url.pathname === '/api/checkout') {
-      const r = await payments.createCheckout({});
-      return send(res, 503, JSON.stringify(r), 'application/json');
-    }
-
-    if (url.pathname === '/download') {
-      if (!delivery) return send(res, 503, 'Downloads are not configured (set DOWNLOAD_SIGNING_SECRET).');
-      const r = delivery.resolveDownload(url.searchParams.get('token'));
-      if (r.status !== 200) return send(res, r.status, r.error);
-      if (!fs.existsSync(r.file)) return send(res, 404, 'File not built yet. Run "npm run build:assets".');
-      res.writeHead(200, {
-        'content-type': 'application/zip',
-        'content-disposition': `attachment; filename="${path.basename(r.file)}"`,
-        'cache-control': 'no-store',
-      });
-      return fs.createReadStream(r.file).pipe(res);
+    if (url.pathname.startsWith('/api/') || url.pathname === '/download') {
+      try {
+        const chunks = [];
+        for await (const c of req) chunks.push(c);
+        const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
+        const request = new Request(url, { method: req.method, headers: req.headers, body });
+        const response = await api.handle(request);
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        if (!response.body) return res.end();
+        return Readable.fromWeb(response.body).pipe(res);
+      } catch (e) {
+        console.error(e);
+        return send(res, 500, 'Server error');
+      }
     }
 
     let rel;

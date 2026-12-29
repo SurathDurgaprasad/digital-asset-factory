@@ -39,7 +39,12 @@ function createDeliveryService({ env = process.env, catalog, now = () => Date.no
         : { status: 403, error: 'This download link is not valid.' };
     }
     if (!products.has(r.payload.assetId)) return { status: 404, error: 'Unknown file.' };
-    return { status: 200, file: path.join(distDir, 'zips', `${r.payload.assetId}.zip`), orderId: r.payload.orderId };
+    return {
+      status: 200,
+      assetId: r.payload.assetId,
+      file: path.join(distDir, 'zips', `${r.payload.assetId}.zip`),
+      orderId: r.payload.orderId,
+    };
   }
 
   return { issueLinks, resolveDownload };
