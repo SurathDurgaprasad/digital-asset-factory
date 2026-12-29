@@ -1,5 +1,6 @@
 /* Greenbar storefront. Plain scripts (no modules) so every page also works from file://.
-   Needs: data/catalog.js (window.CATALOG, written by `npm run build:assets`), js/pricing.js, js/cart.js. */
+   Needs: data/catalog.js (window.CATALOG, written by `npm run build:assets`), js/pricing.js, js/cart.js.
+   Optional: js/shelf.js (window.Look: template colours and the drawn shelf objects). */
 (function () {
   'use strict';
   const catalog = window.CATALOG;
@@ -7,6 +8,29 @@
   const fmt = Pricing.formatInr;
   const products = Object.fromEntries(catalog.products.map((p) => [p.id, p]));
   const bundles = Object.fromEntries(catalog.bundles.map((b) => [b.id, b]));
+  const Look = window.Look || { tone: () => ['#FFFFFF', '#1A0E14'], width: () => 16, draw: () => '' };
+  const toneStyle = (id) => { const [c, on] = Look.tone(id); return `--c:${c};--on:${on}`; };
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function icon(d) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.6');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    return svg;
+  }
+  const ICON = { close: 'M6 6l12 12M18 6L6 18', prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7' };
+  // Coloured spines, one per template: the bundle picture used in the table and the cart.
+  function spines(ids, withNames) {
+    return el('div', { class: withNames ? 'spines' : 'sw', 'aria-hidden': 'true' },
+      ids.map((id) => el(withNames ? 'span' : 'i', { style: toneStyle(id), text: withNames ? products[id].name : null })));
+  }
 
   function loadCart() {
     let saved = null;
@@ -37,14 +61,30 @@
     document.querySelectorAll('[data-testid="cart-count"]').forEach((c) => { c.textContent = String(n); });
   }
 
+  // The visible toast and a screen-reader status line carry the same message.
   let toastTimer;
   function toast(message) {
     const t = document.getElementById('toast');
     if (!t) return;
-    t.textContent = message;
+    const text = document.getElementById('toast-text');
+    const live = document.getElementById('live');
+    const link = document.getElementById('toast-cart');
+    if (text) text.textContent = message; else t.textContent = message;
+    if (live) live.textContent = message;
+    const onCart = document.body.dataset.page === 'cart';
+    if (link) link.hidden = onCart;
+    t.classList.toggle('solo', onCart || !link);
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+  }
+
+  function popCount() {
+    document.querySelectorAll('.cart-link').forEach((a) => {
+      a.classList.remove('pop');
+      void a.offsetWidth;
+      a.classList.add('pop');
+    });
   }
 
   function addToCart(id) {
@@ -52,6 +92,7 @@
     const name = (products[id] || bundles[id]).name;
     if (r.ok) {
       saveCart();
+      popCount();
       const replaced = r.replaced.map((x) => (products[x] || bundles[x]).name);
       toast(replaced.length ? `Added ${name}. It includes ${replaced.join(' and ')}, so that was removed.` : `Added ${name} to your cart.`);
     } else if (r.reason === 'already-in-cart') {
@@ -62,7 +103,7 @@
   }
 
   function addButton(id, label) {
-    return el('button', { class: 'btn', type: 'button', onclick: () => addToCart(id) }, label || 'Add to cart');
+    return el('button', { class: 'btn buy', type: 'button', onclick: () => addToCart(id) }, label || 'Add to cart');
   }
 
   function bundlesContaining(pid) {
@@ -71,32 +112,52 @@
 
   // ---------- Home
   function renderHome() {
+    renderShelf();
     const list = document.getElementById('product-list');
     for (const p of catalog.products) {
-      list.append(el('article', { class: 'product-row', 'data-testid': 'product-row', id: p.id },
-        el('figure', {},
-          el('a', { href: `product.html?id=${p.id}` },
-            el('img', { src: p.preview, alt: `Preview of ${p.name}`, width: '1200', height: '750', loading: 'lazy' })),
-          el('div', { class: 'price-line' }, el('span', { class: 'price', text: fmt(p.priceInr) }), el('span', { class: 'format', text: p.format }))),
+      list.append(el('article', { class: 'product-row', 'data-testid': 'product-row', id: p.id, style: toneStyle(p.id), 'aria-labelledby': `h-${p.id}` },
+        el('a', { class: 'pic', href: `product.html?id=${p.id}`, 'aria-label': `See what is inside ${p.name}` },
+          el('figure', { class: 'shot' },
+            el('img', { src: p.preview, alt: `Preview of ${p.name}`, width: '1200', height: '750' }))),
         el('div', {},
-          el('h3', {}, el('a', { href: `product.html?id=${p.id}`, text: p.name })),
-          el('p', { text: p.tagline }),
-          el('ul', { class: 'claims' }, p.claims.map((c) => el('li', { text: c }))),
-          el('div', { class: 'row-actions' }, addButton(p.id), el('a', { href: `product.html?id=${p.id}`, text: 'See what is inside' })))));
+          el('span', { class: 'kind', text: p.format }),
+          el('h3', { id: `h-${p.id}` }, el('a', { href: `product.html?id=${p.id}`, text: p.name })),
+          el('p', { class: 'ln', text: p.tagline }),
+          el('h4', { text: 'What you get' }),
+          el('ul', { class: 'ticks claims' }, p.claims.map((c) => el('li', { text: c }))),
+          el('div', { class: 'buyrow' },
+            el('span', { class: 'price', text: fmt(p.priceInr) }),
+            addButton(p.id),
+            el('a', { class: 'btn line', href: `product.html?id=${p.id}`, text: 'See what is inside' })))));
     }
     renderComparison();
-    runHeroLog();
+  }
+
+  // The hero: each template drawn as an object on the shelf, with a swing tag for its price.
+  function renderShelf() {
+    const shelf = document.getElementById('shelf');
+    const from = document.getElementById('from-price');
+    if (from) from.textContent = ` from ${fmt(Math.min(...catalog.products.map((p) => p.priceInr)))}`;
+    if (!shelf) return;
+    catalog.products.forEach((p, i) => {
+      const ob = el('div', { class: 'ob', 'aria-hidden': 'true', style: `--w:${Look.width(p.id)};--i:${i}` });
+      ob.innerHTML = Look.draw(p.id); // static drawing from js/shelf.js, no catalog text inside
+      shelf.append(el('li', {},
+        el('a', { class: 'item', href: `product.html?id=${p.id}`, 'aria-label': `${p.name}, ${fmt(p.priceInr)}. See what is inside` },
+          ob,
+          el('span', { class: 'tag', style: `--i:${i}`, 'aria-hidden': 'true' }, el('b', { text: fmt(p.priceInr) }), p.name))));
+    });
   }
 
   function renderComparison() {
     const table = document.getElementById('compare');
     if (!table) return;
     const head = el('tr', {}, el('th', { scope: 'col', text: 'Template' }),
-      catalog.bundles.map((b) => el('th', { scope: 'col' }, b.name, el('span', { class: 'summary', text: b.summary }))));
+      catalog.bundles.map((b) => el('th', { scope: 'col' }, spines(b.products, true), b.name, el('span', { class: 'summary', text: b.summary }))));
     const body = catalog.products.map((p) => el('tr', {},
       el('th', { scope: 'row' }, `${p.name} `, el('span', { class: 'format', text: fmt(p.priceInr) })),
       catalog.bundles.map((b) => b.products.includes(p.id)
-        ? el('td', { class: 'yes' }, el('span', { 'aria-hidden': 'true', text: '✓ ' }), 'Included')
+        ? el('td', { class: 'yes' }, el('span', { class: 'mk', 'aria-hidden': 'true', text: '✓' }), 'Included')
         : el('td', { class: 'no', text: 'Not included' }))));
     const priceRow = el('tr', {}, el('th', { scope: 'row', text: 'Bundle price' }),
       catalog.bundles.map((b) => {
@@ -111,25 +172,6 @@
       el('thead', {}, head), el('tbody', {}, body, priceRow));
   }
 
-  function runHeroLog() {
-    const log = document.getElementById('run-log');
-    if (!log) return;
-    const rows = catalog.products.map((p, i) => el('li', {},
-      el('span', { class: 'count', text: `${i + 1}/${catalog.products.length}` }),
-      el('a', { href: `#${p.id}`, text: p.name }),
-      el('span', { class: 'result', text: 'passed' })));
-    const summary = el('li', { class: 'summary' }, el('span', { class: 'count', text: 'total' }),
-      el('span', { text: `${catalog.products.length} templates, ${catalog.bundles.length} bundles` }),
-      el('span', { class: 'result', text: 'passed' }));
-    log.append(...rows, summary);
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { log.classList.add('done'); return; }
-    [...rows, summary].forEach((row, i) => setTimeout(() => {
-      row.classList.add('passed');
-      if (row === summary) log.classList.add('done');
-    }, 350 + i * 380));
-  }
-
   // ---------- Product
   function renderProduct() {
     const main = document.getElementById('main');
@@ -140,24 +182,43 @@
       main.append(el('div', { class: 'wrap prose' },
         el('h1', { text: 'Template not found' }),
         el('p', { text: 'That link does not match any template in the shop.' }),
-        el('a', { class: 'btn secondary', href: 'index.html#templates', text: 'See all templates' })));
+        el('p', {}, el('a', { class: 'btn buy', href: 'index.html#templates', text: 'See all templates' }))));
       return;
     }
     document.title = `${p.name} | Greenbar`;
     const sum = catalog.checksums && catalog.checksums[p.id];
+    const all = catalog.products;
+    const i = all.indexOf(p);
+    const prev = all[(i - 1 + all.length) % all.length];
+    const next = all[(i + 1) % all.length];
+    const view = el('div', { class: 'view', id: 'stage-view', tabindex: '0', 'aria-label': `Screenshot of ${p.name}, scrollable when zoomed` },
+      el('div', { class: 'shot' }, el('img', { src: p.preview, alt: `Preview of ${p.name}`, width: '1200', height: '750' })));
+    const zoom = el('button', { class: 'btn line zoom', type: 'button', 'aria-pressed': 'false', 'aria-controls': 'stage-view', onclick: () => {
+      const on = view.classList.toggle('zoomed');
+      zoom.setAttribute('aria-pressed', String(on));
+      zoom.textContent = on ? 'Zoom out' : 'Zoom in';
+    } }, 'Zoom in');
     main.append(el('div', { class: 'wrap' },
-      el('p', { class: 'crumbs' }, el('a', { href: 'index.html#templates', text: 'All templates' })),
+      el('nav', { class: 'pbar', 'aria-label': 'Templates' },
+        el('a', { class: 'crumbs', href: 'index.html#templates', text: 'All templates' }),
+        el('span', { class: 'pos', text: `${i + 1} of ${all.length}` }),
+        el('a', { class: 'ib', href: `product.html?id=${prev.id}`, 'aria-label': `Previous template: ${prev.name}` }, icon(ICON.prev)),
+        el('a', { class: 'ib', href: `product.html?id=${next.id}`, 'aria-label': `Next template: ${next.name}` }, icon(ICON.next))),
       el('div', { class: 'product-page' },
-        el('figure', {},
-          el('img', { src: p.preview, alt: `Preview of ${p.name}`, width: '1200', height: '750' }),
-          el('div', { class: 'price-line' }, el('span', { class: 'price', 'data-testid': 'price', text: fmt(p.priceInr) }),
-            el('span', { class: 'format', text: `${p.format}, one-time payment, single-buyer licence` }))),
-        el('div', {},
+        el('div', { class: 'stage', style: toneStyle(p.id) },
+          el('div', { class: 'tools' }, el('p', { text: 'Screenshot of the real file, with made-up sample data.' }), zoom),
+          view),
+        el('div', { class: 'side' },
+          el('span', { class: 'kind', text: p.format }),
           el('h1', { text: p.name }),
           el('p', { class: 'tagline', text: p.tagline }),
-          el('ul', { class: 'claims', 'data-testid': 'claims' }, p.claims.map((c) => el('li', { text: c }))),
-          el('div', { class: 'row-actions' }, addButton(p.id), el('a', { href: 'cart.html', text: 'Go to cart' })),
-          el('h2', { style: 'margin-top:2rem;font-size:1.3rem', text: 'In the zip' }),
+          el('ul', { class: 'ticks claims', 'data-testid': 'claims' }, p.claims.map((c) => el('li', { text: c }))),
+          el('div', { class: 'buyrow' },
+            el('span', { class: 'price', 'data-testid': 'price', text: fmt(p.priceInr) }),
+            addButton(p.id),
+            el('a', { class: 'btn line', href: 'cart.html', text: 'Go to cart' })),
+          el('p', { class: 'note', text: `${p.format}, one-time payment, single-buyer licence.` }),
+          el('h2', { text: 'In the zip' }),
           el('ul', { class: 'file-list', 'data-testid': 'file-list' }, p.files.map((f) => el('li', { text: f }))),
           sum ? el('p', { class: 'checksum' }, 'SHA-256 of the zip: ', el('span', { 'data-testid': 'sha256', text: sum.sha256 }),
             ` (${Math.round(sum.bytes / 1024)} KB)`) : null,
@@ -175,31 +236,37 @@
     root.replaceChildren();
     const lines = cart.lines();
     if (!lines.length) {
-      root.append(el('div', { class: 'empty' },
+      root.append(el('div', { class: 'cart-panel' }, el('div', { class: 'empty' },
+        spines(catalog.products.map((p) => p.id), true),
         el('p', { text: 'Your cart is empty. Pick a template or a bundle to start.' }),
-        el('a', { class: 'btn secondary', href: 'index.html#templates', text: 'See all templates' })));
+        el('a', { class: 'btn buy', href: 'index.html#templates', text: 'See all templates' }))));
       return;
     }
-    root.append(el('ul', { class: 'cart-lines' }, lines.map((l) => el('li', { class: 'cart-line', 'data-testid': 'cart-line' },
+    const panel = el('div', { class: 'cart-panel' });
+    root.append(panel);
+    panel.append(el('ul', { class: 'cart-lines' }, lines.map((l) => el('li', { class: 'cart-line', 'data-testid': 'cart-line' },
+      spines(l.kind === 'bundle' ? bundles[l.id].products : [l.id], false),
       el('div', {}, el('strong', { text: l.name }), el('span', { class: 'kind', text: l.kind === 'bundle'
         ? `Bundle: ${bundles[l.id].products.map((x) => products[x].name).join(', ')}` : products[l.id].format })),
-      el('span', { text: fmt(l.priceInr) }),
-      el('button', { class: 'link-btn', type: 'button', onclick: () => { cart.remove(l.id); saveCart(); renderCart(); } }, `Remove ${l.name}`)))));
+      el('span', { class: 'amt', text: fmt(l.priceInr) }),
+      el('button', { class: 'ib', type: 'button', 'aria-label': `Remove ${l.name}`, onclick: () => {
+        cart.remove(l.id); saveCart(); renderCart(); toast(`Removed ${l.name}.`);
+      } }, icon(ICON.close))))));
 
     const s = cart.suggestBundle();
     if (s) {
-      root.append(el('div', { class: 'suggestion', 'data-testid': 'bundle-suggestion' },
+      panel.append(el('div', { class: 'suggestion', 'data-testid': 'bundle-suggestion' },
         el('p', { text: `${s.name} covers everything in your cart for ${fmt(s.priceInr)}. That saves you ${fmt(s.savingInr)}.` }),
-        el('button', { class: 'btn', type: 'button', onclick: () => {
+        el('button', { class: 'btn buy', type: 'button', onclick: () => {
           cart.clear(); cart.add(s.bundleId); saveCart(); renderCart(); toast(`Switched to ${s.name}.`);
         } }, `Switch to ${s.name}`)));
     }
-    root.append(el('div', { class: 'cart-total-row' }, el('span', { text: 'Total' }),
+    panel.append(el('div', { class: 'cart-total-row' }, el('span', { text: 'Total' }),
       el('span', { 'data-testid': 'cart-total', text: fmt(cart.totalInr()) })));
-    const button = el('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'checkout-status' }, 'Checkout');
+    const button = el('button', { class: 'btn buy', type: 'button', disabled: true, 'aria-describedby': 'checkout-status' }, 'Go to checkout');
     const status = el('p', { class: 'checkout-status', id: 'checkout-status', 'data-testid': 'checkout-status' },
       'Payments not configured. Checkout is switched off in this preview of the shop, so no order can be placed and no card details are collected.');
-    root.append(button, status);
+    panel.append(button, status, el('p', { class: 'note', text: 'Your cart is kept in this browser only.' }));
     enableCheckoutIfLive(button, status);
   }
 
