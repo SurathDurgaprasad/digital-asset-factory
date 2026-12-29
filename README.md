@@ -127,6 +127,8 @@ src/
 worker/index.mjs           Cloudflare Worker: site/ as static assets + store API, zips from R2 (wrangler.toml)
 site/                      static storefront (index, product?id=, cart, order, licence, legal/), plain scripts
   js/pricing.js, js/cart.js  shared with Node tests and the server (UMD)
+  js/shelf.js              template colours and the drawn objects on the home page shelf (look only)
+  css/styles.css           the look: rani-pink wall, marigold shelf, Archivo from Google Fonts (system font fallback)
   config.js                business name, support email, city, legal sign-off (owner fills in)
 tests/
   node/                    node:test: pricing, cart, tokens, delivery, payments, server, checkout + Worker, check-ready
