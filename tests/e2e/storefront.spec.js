@@ -67,7 +67,9 @@ test('bundle table shows what each bundle holds and links its zip', async ({ pag
 test('no cart, checkout or price anywhere on the home page @mobile', async ({ page }) => {
   await page.goto(site('index.html'));
   const text = (await page.locator('body').innerText()).toLowerCase();
-  for (const word of ['cart', 'checkout', '₹', 'payment']) expect(text).not.toContain(word);
+  // The template previews show made-up sample apps (a wallet's "Payments" module, a resume
+  // line about payment apps), so look for shopping words, not the topic of a sample.
+  for (const word of ['add to cart', 'your cart', 'checkout', '₹', 'buy now', 'pay now', 'price']) expect(text).not.toContain(word);
   await expect(page.getByRole('link', { name: 'Star on GitHub' }).first()).toHaveAttribute('href', 'https://github.com/SurathDurgaprasad/digital-asset-factory');
 });
 
