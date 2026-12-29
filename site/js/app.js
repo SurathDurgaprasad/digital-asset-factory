@@ -196,9 +196,75 @@
     }
     root.append(el('div', { class: 'cart-total-row' }, el('span', { text: 'Total' }),
       el('span', { 'data-testid': 'cart-total', text: fmt(cart.totalInr()) })));
-    root.append(el('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'checkout-status' }, 'Checkout'));
-    root.append(el('p', { class: 'checkout-status', id: 'checkout-status', 'data-testid': 'checkout-status' },
-      'Payments not configured. Checkout is switched off in this preview of the shop, so no order can be placed and no card details are collected.'));
+    const button = el('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'checkout-status' }, 'Checkout');
+    const status = el('p', { class: 'checkout-status', id: 'checkout-status', 'data-testid': 'checkout-status' },
+      'Payments not configured. Checkout is switched off in this preview of the shop, so no order can be placed and no card details are collected.');
+    root.append(button, status);
+    enableCheckoutIfLive(button, status);
+  }
+
+  // ---------- Checkout (only when the store server says payments are on; never from file://)
+  let configPromise;
+  function storeConfig() {
+    if (!/^https?:$/.test(location.protocol)) return Promise.resolve({ payments: false });
+    configPromise = configPromise || fetch('api/config', { headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : { payments: false }))
+      .catch(() => ({ payments: false }));
+    return configPromise;
+  }
+
+  async function enableCheckoutIfLive(button, status) {
+    const cfg = await storeConfig();
+    if (!cfg.payments || !button.isConnected) return;
+    button.disabled = false;
+    status.textContent = 'Pay securely with Razorpay (UPI, cards or net banking). Your download links appear as soon as the payment goes through.';
+    button.addEventListener('click', () => startCheckout(button, status));
+  }
+
+  function loadRazorpay() {
+    if (window.Razorpay) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('The payment window could not be loaded. Check your connection and try again.'));
+      document.head.append(s);
+    });
+  }
+
+  async function startCheckout(button, status) {
+    button.disabled = true;
+    status.textContent = 'Opening the payment window…';
+    try {
+      const res = await fetch('api/checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ items: cart.lines().map((l) => l.id) }),
+      });
+      const order = await res.json();
+      if (!res.ok || !order.ok) throw new Error('Checkout is not available right now. Please try again in a few minutes.');
+      await loadRazorpay();
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Greenbar',
+        description: order.items.join(', '),
+        theme: { color: '#1f7a4d' },
+        handler(resp) {
+          cart.clear();
+          saveCart();
+          const q = new URLSearchParams({ o: resp.razorpay_order_id, p: resp.razorpay_payment_id, s: resp.razorpay_signature });
+          location.href = `order.html?${q}`;
+        },
+        modal: { ondismiss() { button.disabled = false; status.textContent = 'Payment cancelled. Your cart is still here.'; } },
+      });
+      rzp.open();
+    } catch (e) {
+      button.disabled = false;
+      status.textContent = e.message;
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
