@@ -1,4 +1,0 @@
-User-agent: *
-Disallow: /order.html
-Disallow: /dl/
-Disallow: /api/

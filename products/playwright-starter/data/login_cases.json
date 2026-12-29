@@ -1,6 +1,0 @@
-[
-  {"id": "wrong-password", "email": "asha@example.com", "password": "nope", "message": "Wrong email or password."},
-  {"id": "unknown-user", "email": "nobody@example.com", "password": "demo-pass-123", "message": "Wrong email or password."},
-  {"id": "locked-account", "email": "locked@example.com", "password": "anything", "message": "This account is locked. Contact support."},
-  {"id": "empty-fields", "email": "", "password": "", "message": "Enter your email and password."}
-]

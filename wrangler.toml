@@ -1,0 +1,24 @@
+# Cloudflare Worker for the store (see GO-LIVE.md). Nothing secret goes in this file:
+# secrets go in with `npx wrangler secret put NAME`.
+name = "digital-asset-factory"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-01"
+# The shared store code uses node:crypto and Buffer (HMAC download tokens, Razorpay signatures).
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Leave empty for demo mode (checkout shows "Payments not configured").
+# Set to "razorpay" once the Razorpay secrets are in, then deploy again.
+PAYMENT_PROVIDER = ""
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/download"]
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "daf-downloads"
+
+[observability]
+enabled = true
