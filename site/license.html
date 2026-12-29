@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licence | Greenbar</title>
 <meta name="description" content="Licence terms for Greenbar templates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="licence">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Greenbar</a>
+    <a class="brand" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="3" width="13" height="17" rx="1.5" fill="#fff"/><rect x="7.5" y="6.5" width="8" height="2.2" fill="#1d6b40"/><rect x="7.5" y="10.5" width="8" height="2.2" fill="#1d6b40"/><rect x="7.5" y="14.5" width="8" height="2.2" fill="#1d6b40"/><rect x="19" y="10" width="8" height="10" rx="1.5" fill="#FFB627"/><rect x="1" y="21" width="28" height="4" rx="1" fill="#FFB627"/></svg>Greenbar</a>
     <nav class="nav" aria-label="Main">
       <a href="index.html#templates">Templates</a>
       <a href="index.html#bundles">Bundles</a>
+      <a href="index.html#licence">Licence</a>
       <a href="index.html#faq">FAQ</a>
       <a class="cart-link" href="cart.html">Cart <span class="cart-count" data-testid="cart-count">0</span></a>
     </nav>
@@ -24,7 +28,7 @@
   <div class="wrap prose">
     <h1>Licence</h1>
     <p>This is the same text as the LICENSE.txt file inside every zip.</p>
-    <pre>You may use these files for personal and commercial work: your own projects, your employer&#x27;s
+    <div class="sheet"><pre>You may use these files for personal and commercial work: your own projects, your employer&#x27;s
 projects and client projects. You may edit them as much as you like.
 
 You may not resell, sublicense, or share the original or edited template files as a template,
@@ -35,19 +39,22 @@ One licence covers one person. Teams buying for several people need one licence 
 
 All sample names, companies, phone numbers and email addresses in these files are made up.
 
-Files are provided as-is, without warranty.</pre>
+Files are provided as-is, without warranty.</pre></div>
+    <p class="licence-more"><a class="btn line" href="index.html#templates">Back to the templates</a></p>
   </div>
 </main>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="toast" class="toast" hidden><span id="toast-text"></span><a class="btn" id="toast-cart" href="cart.html">Open cart</a></div>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
 <footer class="site-footer">
   <div class="wrap">
-    <span>Greenbar: QA templates from a small independent shop. Prices in INR.</span>
-    <span><a href="license.html">Licence</a> &nbsp; <a href="legal/terms.html">Terms</a> &nbsp; <a href="legal/refunds.html">Refunds</a> &nbsp; <a href="legal/privacy.html">Privacy</a> &nbsp; <a href="index.html#faq">FAQ</a> &nbsp; <a href="mailto:support@example.com">support@example.com</a></span>
+    <p><strong>Greenbar</strong>: QA templates from a small independent shop. Prices in INR. All people, companies and figures in the samples are made up.</p>
+    <p><a href="license.html">Licence</a><a href="legal/terms.html">Terms</a><a href="legal/refunds.html">Refunds</a><a href="legal/privacy.html">Privacy</a><a href="index.html#faq">FAQ</a><a href="mailto:support@example.com">support@example.com</a></p>
   </div>
 </footer>
 <script src="data/catalog.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/cart.js"></script>
+<script src="js/shelf.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
