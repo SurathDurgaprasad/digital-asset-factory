@@ -5,7 +5,9 @@ or in bundles, priced in INR. The shop is called **Greenbar** in the UI.
 
 The pipeline really builds the products (xlsx, docx, a runnable Playwright project), zips them,
 writes a SHA-256 manifest, and screenshots previews of the real files for the storefront.
-Checkout is a **disabled stub**: no payment provider is wired up and no order can be placed.
+Checkout uses **Razorpay** through a Cloudflare Worker (ported from the cloud build) and stays
+**off** ("Payments not configured") until the owner sets `PAYMENT_PROVIDER=razorpay` and the
+Razorpay keys. See [GO-LIVE.md](GO-LIVE.md).
 
 ## Products
 
@@ -33,16 +35,32 @@ three claims per product, price sits below the preview image, and no invented so
 All sample people, companies, phone numbers (`+91 90000 000XX`) and emails (`@example.com`) are
 made up. A test scans every built file for this.
 
-## Setup (Windows 11, Node 24, Python 3.14)
+## Setup
+
+Built on Windows 11 with Node 24 and Python 3.14. The Node tests also pass on Node 22 (see
+TESTING.md), so `engines` asks for Node 22 or newer.
 
 ```powershell
+# Windows
 npm install                                   # @playwright/test 1.62.1 (matches the preinstalled chromium-1234)
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install openpyxl python-docx pytest formulas
 copy .env.example .env                        # then set DOWNLOAD_SIGNING_SECRET (only needed for npm run serve)
 ```
 
-Do not run `playwright install`: the pinned version uses the chromium build already on this machine.
+```bash
+# Linux / macOS
+npm install
+python3 -m venv .venv
+.venv/bin/python -m pip install openpyxl python-docx pytest formulas
+npx playwright install chromium               # only if no matching Chromium is cached yet
+cp .env.example .env
+```
+
+The npm scripts find Python through `scripts/py.js`: `.venv\Scripts\python.exe` on Windows,
+`.venv/bin/python` elsewhere, or the system `python3` when there is no `.venv`.
+On the original Windows machine, do not run `playwright install`: the pinned version uses the
+chromium build already there.
 
 ## Usage
 
@@ -50,6 +68,7 @@ Do not run `playwright install`: the pinned version uses the chromium build alre
 npm run build:assets   # builds dist/ + site/data/catalog.js + site/assets/previews/*.png
 npm test               # all four test suites (see TESTING.md)
 npm run serve          # optional local preview on http://127.0.0.1:4173, stop with Ctrl+C
+npm run check:ready    # before a deploy: lists placeholders and missing files (see GO-LIVE.md)
 ```
 
 The storefront also works straight from disk: open `site/index.html` in a browser after
@@ -72,7 +91,8 @@ dist/
 | Name | Used by | Notes |
 | --- | --- | --- |
 | `DOWNLOAD_SIGNING_SECRET` | `src/delivery` | HMAC-SHA256 key for download tokens, at least 32 characters. Required to issue or check links. |
-| `PAYMENT_PROVIDER`, `PAYMENT_PUBLIC_KEY`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | `src/payments` | Read from env only. Even when set, this build keeps checkout disabled (`PAYMENTS_NOT_CONFIGURED`). The secret key is never stored on the provider object. |
+| `PAYMENT_PROVIDER` | `src/payments` | `razorpay` turns checkout on (with both keys below). Empty or any other value keeps it off (`PAYMENTS_NOT_CONFIGURED`). In the Worker it is a `[vars]` entry in `wrangler.toml`. |
+| `PAYMENT_PUBLIC_KEY`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | `src/payments/razorpay.js` | Razorpay key id, key secret and webhook secret. Env or `wrangler secret put` only; the secrets are never stored on the provider object or sent to the browser. |
 | `PORT` | `scripts/serve.js` | Default 4173, binds to 127.0.0.1 only. |
 
 No secret is hardcoded anywhere; `.env` is git-ignored and `.env.example` holds placeholders.
@@ -94,15 +114,22 @@ templates/playwright-starter/   source of the Playwright starter product
 scripts/
   render-previews.js       screenshots dist/previews/*.html -> site/assets/previews/*.png
   run-starter-test.js      unzips the BUILT starter and runs its own tests
-  serve.js                 local preview server: static site, /api/checkout (503), /download?token=
+  serve.js                 local preview server: static site + the store API below
+  check-ready.js           pre-deploy check (settings, legal sign-off, zips, placeholders)
+  py.js                    runs .venv's Python on Windows, Linux or macOS
 src/
+  store-api.js             /api/config, /api/checkout, /api/verify, /api/webhook, /download (Web Request/Response)
+  orders.js                quoteOrder: server-side price from the catalogue via site/js/cart.js
   delivery/tokens.js       createDownloadToken / verifyDownloadToken (HMAC, expiry, timing-safe compare)
   delivery/delivery.js     issueLinks (expands bundles, one link per product) / resolveDownload (200/403/410)
-  payments/index.js        payment provider interface; only a disabled provider exists
-site/                      static storefront (index, product?id=, cart, licence), plain scripts
-  js/pricing.js, js/cart.js  shared with Node tests (UMD)
+  payments/index.js        provider interface: Razorpay when configured, otherwise disabled
+  payments/razorpay.js     Razorpay orders, payment signature check, webhook signature check
+worker/index.mjs           Cloudflare Worker: site/ as static assets + store API, zips from R2 (wrangler.toml)
+site/                      static storefront (index, product?id=, cart, order, licence, legal/), plain scripts
+  js/pricing.js, js/cart.js  shared with Node tests and the server (UMD)
+  config.js                business name, support email, city, legal sign-off (owner fills in)
 tests/
-  node/                    node:test: pricing, cart, tokens, delivery, payments, server
+  node/                    node:test: pricing, cart, tokens, delivery, payments, server, checkout + Worker, check-ready
   python/                  pytest: every asset opens, sheets/sections/formulas/validation/charts, zips, manifest
   e2e/                     Playwright: storefront from file://, network blocked
 ```
@@ -113,6 +140,17 @@ Valid for 1 second to 7 days (default 15 minutes). Expired links return 410, any
 ## Things the owner should confirm before going live
 
 - Licence text (`build/factory/common.py`, mirrored in `site/license.html`) and the FAQ answer about
-  broken files are placeholder business copy.
-- `support@example.com` is a placeholder address.
-- A real payment provider, order storage and email delivery of links are not implemented.
+  broken files are placeholder business copy. The FAQ entry "Why can't I check out?" describes demo
+  mode and needs rewording once payments are on.
+- `support@example.com` is a placeholder address (footers), and `site/config.js` has empty
+  `SUPPORT_EMAIL` and `CITY`.
+- The legal pages in `site/legal/` are drafts carried over from the cloud build, not legal advice.
+- Accounts (Cloudflare, Razorpay), keys and the deploy: see [GO-LIVE.md](GO-LIVE.md).
+- Not implemented: an order database and emailing download links. The buyer gets links on the
+  order page, which re-checks the payment with Razorpay each time it is opened.
+- The cloud build (`origin/main`) sold a different line-up under the same idea: a JUnit-to-HTML
+  TestLens, a Python Playwright starter, the Aurora portfolio template, the ClearPath resume kit and
+  the SmallBiz GST tracker, as prebuilt zips. Three of them share a name or purpose with products
+  here but are different products, so which line-up to sell is the owner's decision; they are not
+  in this catalogue. The cloud build's history is kept in this branch, so any of them can be
+  brought back from git.

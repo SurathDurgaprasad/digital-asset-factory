@@ -7,11 +7,14 @@ npm run build:assets   # the starter, preview and storefront checks read dist/ a
 npm test               # runs the four suites below in order, stops at the first failing suite
 ```
 
+The same commands work on Linux and macOS: `scripts/py.js` finds `.venv/bin/python` there (or the
+system `python3`).
+
 Individual suites:
 
 | Command | Runner | What it covers |
 | --- | --- | --- |
-| `npm run test:node` | `node --test` | pricing, cart, download tokens, delivery stub, payment stub, local server |
+| `npm run test:node` | `node --test` | pricing, cart, download tokens, delivery, payments, local server, checkout with a fake Razorpay, the Worker entry, check-ready |
 | `npm run test:py` | pytest (`.venv`) | builds every asset into a temp dir, then opens and inspects each file |
 | `npm run test:starter` | `scripts/run-starter-test.js` | unzips the **built** `dist/zips/playwright-starter.zip` into `.tmp/` and runs its own Playwright tests; fails if any test fails, the count is not 5, or a test only passed on retry |
 | `npm run test:e2e` | Playwright | the storefront opened from `file://` with all http(s) requests blocked (desktop, plus 2 tests on a Pixel 7 viewport) |
@@ -22,7 +25,7 @@ Formula results are checked by evaluating the workbooks with the `formulas` Pyth
 
 ## What is covered
 
-**Assets (pytest, 42 tests)**
+**Assets (pytest, 42 tests; 4 of them need the `formulas` package and are skipped without it)**
 - TestLens workbook: exact sheet names and headers; at least 10 sample cases; list validations on
   priority, status, severity, defect status pointing at the Lists sheet and reaching row 500; date
   validation; Lists values; traceability formulas are COUNTIF/COUNTIFS, and their **evaluated**
@@ -44,7 +47,7 @@ Formula results are checked by evaluating the workbooks with the `formulas` Pyth
   ends with example.com and every phone matches `+91 90000 000XX`; licence and readme present; the
   storefront licence page matches the shipped licence text.
 
-**Pricing, cart, tokens, delivery, payments, server (node:test, 49 tests)**
+**Pricing, cart, tokens, delivery, payments, server, checkout, check-ready (node:test, 62 tests)**
 - Bundle prices are exactly ₹1,000 / ₹1,200 / ₹2,000, sums of parts ₹1,300 / ₹1,600 / ₹2,900,
   each bundle strictly cheaper than its parts, discount within the 40% cap, All-in contains every
   product; validation rejects bad bundles and unknown products; Indian digit grouping (`₹1,23,456`).
@@ -59,6 +62,16 @@ Formula results are checked by evaluating the workbooks with the `formulas` Pyth
   secret key; every env var name is in `.env.example`.
 - Server: serves the index, blocks path traversal, `/api/checkout` answers 503, download 403 for a
   tampered or junk token, valid token returns a real zip.
+- Checkout (`tests/node/checkout.test.js`, 10 tests, Razorpay faked with an injected `fetch`):
+  server-side quote from the catalogue (overlapping or unknown carts refused); Razorpay only with
+  `PAYMENT_PROVIDER=razorpay` and both keys, secrets never on the provider object or in
+  `/api/config`; order created at catalogue price in paise whatever price the browser sends; bad
+  JSON 400, bad cart 422, provider failure 502; forged payment signature 400, unpaid order 409 with
+  retry, paid order gets one link per product and the zip downloads; tampered tokens 403; webhook
+  signature checked; 503 `PAYMENTS_NOT_CONFIGURED` while off; the Worker entry sends API paths to
+  R2 (`zips/<id>.zip`) and everything else to the static assets.
+- Check-ready (`tests/node/check-ready.test.js`, 3 tests): passes on a complete fixture, lists
+  missing settings, sign-off and zips, and fails on this repository while its placeholders remain.
 
 **Playwright starter (5 tests, from the shipped zip)**: sign-in success, wrong password, empty
 form, add/complete tasks updates the count, blank task ignored.
@@ -90,6 +103,26 @@ test:e2e      11 passed (5.2s)
 ```
 
 Total: **107 passed, 0 failed.**
+
+## Run on Linux, Node 22.24, Python 3.13 (2026-12-29)
+
+No `node_modules`, no `formulas` package and no Chromium on that machine, so only part of the
+suite could run:
+
+```
+python3 build/build_assets.py                      # built all 4 products and 3 bundles, manifest, catalog.js
+node --test "tests/node/*.test.js"                 # tests 62, pass 62, fail 0
+node scripts/py.js -m pytest tests/python -q       # 38 passed, 4 skipped (formulas not installed)
+```
+
+Not run there: `npm run test:starter` and `npm run test:e2e` (need `@playwright/test` from
+`npm install` and a Chromium), `scripts/render-previews.js` (same), and the 4 formula-evaluation
+tests (need `pip install formulas`). Nothing in the Node suite needs Node 24: all 62 tests pass
+on Node 22.24.
+
+The new checkout UI on the cart page (enabled only when served over http(s) and `/api/config`
+says payments are on) and `site/order.html` have no browser test yet; the e2e suite opens pages
+from `file://`, where checkout always stays off.
 
 ## Manual checks done
 
