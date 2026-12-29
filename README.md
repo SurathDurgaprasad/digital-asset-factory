@@ -1,158 +1,139 @@
-# digital-asset-factory
+# Greenbar: free QA templates for software testers
 
-A storefront and build pipeline for downloadable QA (software testing) templates, sold one by one
-or in bundles, priced in INR. The shop is called **Greenbar** in the UI.
+Free, open-source templates for testers (a test case workbook, an Excel execution tracker, a QA
+resume kit and a Playwright starter project), plus the scripts that build every file.
 
-The pipeline really builds the products (xlsx, docx, a runnable Playwright project), zips them,
-writes a SHA-256 manifest, and screenshots previews of the real files for the storefront.
-Checkout uses **Razorpay** through a Cloudflare Worker (ported from the cloud build) and stays
-**off** ("Payments not configured") until the owner sets `PAYMENT_PROVIDER=razorpay` and the
-Razorpay keys. See [GO-LIVE.md](GO-LIVE.md).
+<!-- Add a screenshot here: docs/screenshot.png (the home page with the template shelf). -->
 
-## Products
+**Live demo:** coming soon (GitHub Pages link placeholder)
 
-| Id | Name | Price | What is in the zip |
-| --- | --- | --- | --- |
-| `testlens` | TestLens | ₹800 | `TestLens_Workbook.xlsx` (Read Me, Test Cases, Defect Log, Traceability Matrix, Lists; dropdown + date validation, COUNTIF/COUNTIFS coverage formulas, defect age formula, conditional formatting), `TestLens_Test_Plan_Template.docx` (14 sections), `TestLens_Bug_Report_Template.docx` |
-| `excel-tracker` | Excel tracker | ₹500 | `QA_Execution_Tracker.xlsx`: Dashboard (pass/fail/blocked/not-run counts, pass rate vs target, per-module table, all formulas; pie + stacked bar chart), Execution Log (30 runs of a made-up "Paylite" app, status dropdown, conditional formatting), Setup |
-| `qa-resume-kit` | QA resume kit | ₹600 | Classic (one column) and Modern (two column) resume DOCX, ATS keyword checklist DOCX (52 keywords), bullet-writing guide DOCX |
-| `playwright-starter` | Playwright starter | ₹1,000 | Playwright + TypeScript project: page objects, fixtures, config with retries/trace-on-first-retry, a demo HTML app, 5 sample tests, GitHub Actions workflow (text file, never run here), README |
+Every template is a direct download: no account, no sign-up, nothing to pay. The files are built by
+Python scripts, zipped with a SHA-256 checksum and checked by an automated test suite before they
+reach the site. Everything is under the [MIT licence](LICENSE).
 
-Bundles (config in `config/catalog.json`):
+## What is in the library
 
-| Bundle | Contains | Price | Sum of parts | Saving |
-| --- | --- | --- | --- | --- |
-| Starter bundle | TestLens + Excel tracker | ₹1,000 | ₹1,300 | ₹300 (23%) |
-| Career bundle | QA resume kit + Playwright starter | ₹1,200 | ₹1,600 | ₹400 (25%) |
-| All-in | all four | ₹2,000 | ₹2,900 | ₹900 (31%) |
+| Id | Template | What is in the zip |
+| --- | --- | --- |
+| `testlens` | TestLens | `TestLens_Workbook.xlsx` (Read Me, Test Cases, Defect Log, Traceability Matrix, Lists; dropdown + date validation, COUNTIF/COUNTIFS coverage formulas, defect age formula, conditional formatting), `TestLens_Test_Plan_Template.docx` (14 sections), `TestLens_Bug_Report_Template.docx` |
+| `excel-tracker` | Excel tracker | `QA_Execution_Tracker.xlsx`: Dashboard (pass/fail/blocked/not-run counts, pass rate vs target, per-module table, all formulas; pie + stacked bar chart), Execution Log (30 runs of a made-up "Paylite" app, status dropdown, conditional formatting), Setup |
+| `qa-resume-kit` | QA resume kit | Classic (one column) and Modern (two column) resume DOCX, ATS keyword checklist DOCX (52 keywords), bullet-writing guide DOCX |
+| `playwright-starter` | Playwright starter | Playwright + TypeScript project: page objects, fixtures, config with retries/trace-on-first-retry, a demo HTML app, 5 sample tests, GitHub Actions workflow, README |
 
-Pricing follows the digital-product-pricing guidance: rounded rupee prices (a new, unknown seller
-signals quality with round numbers), bundle discounts capped at 40% (`maxBundleDiscountPercent`),
-and `validateCatalog` rejects any bundle that is not cheaper than its parts. Product copy keeps to
-three claims per product, price sits below the preview image, and no invented social proof
-(view counts, reviews) is shown.
+Bundles (one zip with a folder per template, set in `config/catalog.json`): **Starter bundle**
+(TestLens + Excel tracker), **Career bundle** (QA resume kit + Playwright starter) and **All-in**
+(all four).
 
 All sample people, companies, phone numbers (`+91 90000 000XX`) and emails (`@example.com`) are
 made up. A test scans every built file for this.
 
-## Setup
+## Features
 
-Built on Windows 11 with Node 24 and Python 3.14. The Node tests also pass on Node 22 (see
-TESTING.md), so `engines` asks for Node 22 or newer.
+- Direct downloads from a static site: plain links to `downloads/<id>.zip`, nothing to sign in to.
+- Every template page lists the files in the zip and the zip's SHA-256 checksum;
+  `downloads/SHA256SUMS.txt` lists them all.
+- Preview pictures are screenshots of the real files with the sample data.
+- No cookies, no analytics, no forms: the site is HTML, CSS and two plain scripts.
+- Works from disk (`file://`), from a local preview server, or on GitHub Pages under `/<repo>/`.
 
-```powershell
-# Windows
-npm install                                   # @playwright/test 1.62.1 (matches the preinstalled chromium-1234)
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install openpyxl python-docx pytest formulas
-copy .env.example .env                        # then set DOWNLOAD_SIGNING_SECRET (only needed for npm run serve)
-```
+### AI and API keys
+
+The library has no AI features, so it needs no API key, Claude or otherwise, and sends nothing
+anywhere. If an AI feature is added later, it should use the visitor's own key and keep it in their
+browser (see CONTRIBUTING.md).
+
+## Run it locally
+
+Needs Node.js 22 or newer and Python 3 (tested with 3.13 and 3.14).
 
 ```bash
-# Linux / macOS
-npm install
+git clone https://github.com/SurathDurgaprasad/digital-asset-factory.git
+cd digital-asset-factory
 python3 -m venv .venv
-.venv/bin/python -m pip install openpyxl python-docx pytest formulas
-npx playwright install chromium               # only if no matching Chromium is cached yet
-cp .env.example .env
+.venv/bin/python -m pip install -r requirements.txt     # Windows: .venv\Scripts\python.exe -m pip install -r requirements.txt
+npm run build:assets      # builds dist/, site/data/catalog.js and site/downloads/*.zip
+npm run serve             # http://127.0.0.1:4173 (Ctrl+C to stop)
 ```
+
+`npm run build:assets` and `npm run serve` need no npm packages. You can also open
+`site/index.html` straight from disk after the build.
 
 The npm scripts find Python through `scripts/py.js`: `.venv\Scripts\python.exe` on Windows,
 `.venv/bin/python` elsewhere, or the system `python3` when there is no `.venv`.
-On the original Windows machine, do not run `playwright install`: the pinned version uses the
-chromium build already there.
 
-## Usage
+## Run the tests
 
-```powershell
-npm run build:assets   # builds dist/ + site/data/catalog.js + site/assets/previews/*.png
-npm test               # all four test suites (see TESTING.md)
-npm run serve          # optional local preview on http://127.0.0.1:4173, stop with Ctrl+C
-npm run check:ready    # before a deploy: lists placeholders and missing files (see GO-LIVE.md)
+```bash
+npm run test:node         # node:test, no packages needed
+npm run test:py           # pytest: builds every asset into a temp dir and inspects each file
+npm run check:site        # catalogue and every local link in site/*.html (add -- --built after a build)
+
+npm install               # @playwright/test 1.62.1, only for the next two
+npx playwright install chromium
+npm run test:starter      # unzips the built Playwright starter and runs its own 5 tests
+npm run test:e2e          # the site opened from file://, network blocked
+npm run build:previews    # re-renders site/assets/previews/*.png from dist/previews/
 ```
 
-The storefront also works straight from disk: open `site/index.html` in a browser after
-`npm run build:assets` (it needs `site/data/catalog.js`, which the build writes).
+`npm test` runs all four suites. 4 pytest tests evaluate workbook formulas and are skipped unless
+`pip install formulas` is done. See [TESTING.md](TESTING.md).
 
-Build output:
+## Deploy for free
 
-```
-dist/
-  assets/<product-id>/...          the individual files
-  zips/<product-id>.zip            one zip per product (exactly the files listed in the catalog)
-  zips/bundles/<bundle-id>.zip     one folder per product inside
-  manifest.json                    sha256 + size of every file and zip
-  SHA256SUMS.txt                   same, in sha256sum format
-  previews/*.html                  preview pages rendered from the real sample data
-```
+**GitHub Pages.** `.github/workflows/pages.yml` builds the templates on a clean runner from
+`requirements.txt`, runs the tests and `check-site --built`, and publishes `site/` (with the zips)
+on every push to `main`. Once the repository is public, turn it on in Settings > Pages >
+Build and deployment > Source: **GitHub Actions**. The site then lives at
+`https://surathdurgaprasad.github.io/digital-asset-factory/`. While the repository is private the
+deploy steps are skipped, so the workflow does not fail.
 
-## Environment variables
+There is no backend to host: the library is static files only. `.github/workflows/test.yml` runs
+the tests on every push and pull request.
 
-| Name | Used by | Notes |
-| --- | --- | --- |
-| `DOWNLOAD_SIGNING_SECRET` | `src/delivery` | HMAC-SHA256 key for download tokens, at least 32 characters. Required to issue or check links. |
-| `PAYMENT_PROVIDER` | `src/payments` | `razorpay` turns checkout on (with both keys below). Empty or any other value keeps it off (`PAYMENTS_NOT_CONFIGURED`). In the Worker it is a `[vars]` entry in `wrangler.toml`. |
-| `PAYMENT_PUBLIC_KEY`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | `src/payments/razorpay.js` | Razorpay key id, key secret and webhook secret. Env or `wrangler secret put` only; the secrets are never stored on the provider object or sent to the browser. |
-| `PORT` | `scripts/serve.js` | Default 4173, binds to 127.0.0.1 only. |
-
-No secret is hardcoded anywhere; `.env` is git-ignored and `.env.example` holds placeholders.
-
-## Architecture
+## Project structure
 
 ```
-config/catalog.json        single source of truth: products, files, claims, INR prices, bundles
+config/catalog.json        the templates and bundles: names, claims, file lists, previews
 build/
-  build_assets.py          entry point for npm run build:assets
+  build_assets.py          npm run build:assets: builds dist/, copies catalog.js and zips into site/
   factory/
     testlens.py            workbook (openpyxl) + test plan + bug report (python-docx)
     tracker.py             execution tracker workbook, dashboard formulas, charts
     resume_kit.py          2 resumes, ATS checklist, bullet guide
-    pipeline.py            runs builders, zips, bundle zips, manifest, storefront catalog.js
+    pipeline.py            runs builders, zips, bundle zips, manifest, site catalog.js
     packaging.py           zip writer (sorted entries, fixed timestamps) + SHA-256 manifest
     previews.py            HTML previews from the same sample data
-templates/playwright-starter/   source of the Playwright starter product
+    common.py              shared styles and the MIT licence text put in every zip
+templates/playwright-starter/   source of the Playwright starter
 scripts/
+  serve.js                 local preview server for site/ (127.0.0.1 only)
+  check-site.js            catalogue and link check, --built also checks the zips
   render-previews.js       screenshots dist/previews/*.html -> site/assets/previews/*.png
   run-starter-test.js      unzips the BUILT starter and runs its own tests
-  serve.js                 local preview server: static site + the store API below
-  check-ready.js           pre-deploy check (settings, legal sign-off, zips, placeholders)
   py.js                    runs .venv's Python on Windows, Linux or macOS
-src/
-  store-api.js             /api/config, /api/checkout, /api/verify, /api/webhook, /download (Web Request/Response)
-  orders.js                quoteOrder: server-side price from the catalogue via site/js/cart.js
-  delivery/tokens.js       createDownloadToken / verifyDownloadToken (HMAC, expiry, timing-safe compare)
-  delivery/delivery.js     issueLinks (expands bundles, one link per product) / resolveDownload (200/403/410)
-  payments/index.js        provider interface: Razorpay when configured, otherwise disabled
-  payments/razorpay.js     Razorpay orders, payment signature check, webhook signature check
-worker/index.mjs           Cloudflare Worker: site/ as static assets + store API, zips from R2 (wrangler.toml)
-site/                      static storefront (index, product?id=, cart, order, licence, legal/), plain scripts
-  js/pricing.js, js/cart.js  shared with Node tests and the server (UMD)
-  js/shelf.js              template colours and the drawn objects on the home page shelf (look only)
-  css/styles.css           the look: rani-pink wall, marigold shelf, Archivo from Google Fonts (system font fallback)
-  config.js                business name, support email, city, legal sign-off (owner fills in)
+site/                      the static library: index, product?id=, licence
+  js/app.js                renders the shelf, template rows, bundle table and template pages
+  js/shelf.js              template colours and the drawn objects on the home page shelf
+  css/styles.css           the look: rani-pink wall, marigold shelf, Archivo from Google Fonts
+  data/catalog.js          written by the build (git-ignored)
+  downloads/               written by the build (git-ignored): <id>.zip, bundles/<id>.zip, SHA256SUMS.txt
 tests/
-  node/                    node:test: pricing, cart, tokens, delivery, payments, server, checkout + Worker, check-ready
-  python/                  pytest: every asset opens, sheets/sections/formulas/validation/charts, zips, manifest
-  e2e/                     Playwright: storefront from file://, network blocked
+  node/                    node:test: preview server, site check
+  python/                  pytest: every asset opens, sheets/sections/formulas/validation/charts, zips, licence
+  e2e/                     Playwright: the library from file://, network blocked
+.github/workflows/         pages.yml (deploy), test.yml (CI)
 ```
 
-Download token format: `base64url(JSON{assetId, orderId, iat, exp, nonce}).base64url(HMAC-SHA256)`.
-Valid for 1 second to 7 days (default 15 minutes). Expired links return 410, any tampering 403.
+Build output in `dist/`: `assets/<id>/...`, `zips/<id>.zip`, `zips/bundles/<id>.zip`,
+`manifest.json`, `SHA256SUMS.txt` and `previews/*.html`.
 
-## Things the owner should confirm before going live
+## Contributing
 
-- Licence text (`build/factory/common.py`, mirrored in `site/license.html`) and the FAQ answer about
-  broken files are placeholder business copy. The FAQ entry "Why can't I check out?" describes demo
-  mode and needs rewording once payments are on.
-- `support@example.com` is a placeholder address (footers), and `site/config.js` has empty
-  `SUPPORT_EMAIL` and `CITY`.
-- The legal pages in `site/legal/` are drafts carried over from the cloud build, not legal advice.
-- Accounts (Cloudflare, Razorpay), keys and the deploy: see [GO-LIVE.md](GO-LIVE.md).
-- Not implemented: an order database and emailing download links. The buyer gets links on the
-  order page, which re-checks the payment with Razorpay each time it is opened.
-- The cloud build (`origin/main`) sold a different line-up under the same idea: a JUnit-to-HTML
-  TestLens, a Python Playwright starter, the Aurora portfolio template, the ClearPath resume kit and
-  the SmallBiz GST tracker, as prebuilt zips. Three of them share a name or purpose with products
-  here but are different products, so which line-up to sell is the owner's decision; they are not
-  in this catalogue. The cloud build's history is kept in this branch, so any of them can be
-  brought back from git.
+Ideas for new templates, fixes and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Report a broken file or suggest a template in
+[GitHub Issues](https://github.com/SurathDurgaprasad/digital-asset-factory/issues).
+
+## Licence
+
+[MIT](LICENSE), Copyright (c) 2026 Surath Durgaprasad. The same licence is in `LICENSE.txt`
+inside every zip.
