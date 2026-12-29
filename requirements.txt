@@ -1,0 +1,6 @@
+# Python packages for `npm run build:assets` and `npm run test:py` (versions this repo was tested with).
+openpyxl==3.1.5
+python-docx==1.2.0
+pytest==9.1.1
+# Optional: evaluates workbook formulas in 4 tests (skipped when missing).
+# formulas

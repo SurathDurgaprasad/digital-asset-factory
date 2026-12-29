@@ -38,4 +38,5 @@ A failed test is retried once. The retry records a trace: open it with
 
 ## Licence
 
-See `LICENSE.txt`. Sample accounts use example.com addresses and are made up.
+MIT licence: free to use, change and share (see `LICENSE.txt`). Sample accounts use example.com
+addresses and are made up.

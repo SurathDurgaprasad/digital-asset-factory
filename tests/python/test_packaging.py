@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import zipfile
+from pathlib import Path
 
 import openpyxl
 import pytest
@@ -67,12 +68,44 @@ def test_manifest_lists_all_zips(built, catalog):
         assert f"zips/bundles/{b['id']}.zip" in paths
 
 
-def test_catalog_is_exported_for_the_storefront(built, catalog):
+def test_catalog_is_exported_for_the_library_site(built, catalog):
     js = (built / "site-data" / "catalog.js").read_text(encoding="utf-8")
     assert js.startswith("window.CATALOG = ")
     data = json.loads(js[len("window.CATALOG = "):].rstrip().rstrip(";"))
     assert data["bundles"] == catalog["bundles"]
     assert set(data["checksums"]) == {p["id"] for p in catalog["products"]}
+    assert set(data["bundleChecksums"]) == {b["id"] for b in catalog["bundles"]}
+    for entry in [*data["checksums"].values(), *data["bundleChecksums"].values()]:
+        assert re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]) and entry["bytes"] > 0
+
+
+def test_catalog_has_no_prices(catalog):
+    """Everything in the library is a free download: no price fields anywhere in the catalogue."""
+    text = json.dumps(catalog).lower()
+    for word in ("price", "currency", "inr", "discount"):
+        assert word not in text, word
+
+
+def test_build_publishes_free_downloads_into_the_site(tmp_path, catalog):
+    import shutil
+
+    import build_assets
+    from factory.pipeline import build_all
+
+    out = build_all(tmp_path / "dist", catalog)
+    site = tmp_path / "site"
+    site.mkdir()
+    downloads = build_assets.publish_downloads(out, site)
+    for p in catalog["products"]:
+        assert (downloads / f"{p['id']}.zip").read_bytes() == (out / "zips" / f"{p['id']}.zip").read_bytes()
+    for b in catalog["bundles"]:
+        assert (downloads / "bundles" / f"{b['id']}.zip").is_file()
+    sums = (downloads / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    assert len(sums) == len(catalog["products"]) + len(catalog["bundles"])
+    for line in sums:
+        digest, rel = line.split("  ")
+        assert sha256(downloads / rel) == digest
+    shutil.rmtree(out)
 
 
 EMAIL = re.compile(r"[\w.+-]+@([\w-]+\.)+[\w-]+")
@@ -98,19 +131,30 @@ def test_sample_data_uses_only_placeholder_emails_and_phones(assets):
             assert re.fullmatch(r"\+91 90000 000\d\d", m.group(0)), f"{path.name}: {m.group(0)}"
 
 
-def test_every_product_ships_license_and_readme(assets, catalog):
+def test_every_product_ships_the_mit_licence_and_readme(assets, catalog):
     for p in catalog["products"]:
         lic = (assets / p["id"] / "LICENSE.txt").read_text(encoding="utf-8")
-        assert "personal and commercial" in lic.lower()
-        assert "may not resell" in lic.lower()
+        assert lic.startswith("MIT License")
+        assert "Copyright (c) 2026 Surath Durgaprasad" in lic
+        assert "free of charge" in lic
+        assert "single buyer" not in lic.lower() and "may not resell" not in lic.lower()
+        assert any((assets / p["id"] / name).is_file() for name in ("README.txt", "README.md")), p["id"]
 
 
-def test_storefront_licence_page_matches_shipped_licence():
+def test_licence_matches_the_repository_licence():
+    from factory.common import LICENSE_TEXT
+
+    repo = (Path(__file__).resolve().parents[2] / "LICENSE").read_text(encoding="utf-8")
+    assert repo.strip() == LICENSE_TEXT.strip()
+
+
+def test_library_licence_page_matches_shipped_licence():
     import html
-    from pathlib import Path
 
     from factory.common import LICENSE_TEXT
 
     page = html.unescape((Path(__file__).resolve().parents[2] / "site" / "license.html").read_text(encoding="utf-8"))
-    for line in LICENSE_TEXT.strip().splitlines()[2:]:
-        assert line.strip() in page, line
+    page = " ".join(page.split())
+    for line in LICENSE_TEXT.strip().splitlines():
+        if line.strip():
+            assert line.strip() in page, line

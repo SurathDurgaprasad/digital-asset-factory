@@ -8,6 +8,7 @@ __pycache__/
 # build output (regenerate with npm run build:assets)
 dist/
 site/data/catalog.js
+site/downloads/
 
 # test output
 .tmp/
