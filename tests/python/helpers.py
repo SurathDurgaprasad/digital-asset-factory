@@ -2,12 +2,15 @@
 from functools import lru_cache
 from pathlib import Path
 
-import formulas
+import pytest
 from openpyxl.worksheet.cell_range import CellRange
 
 
 @lru_cache(maxsize=8)
 def _evaluate(path_str):
+    # Imported here so the structural tests still run where `formulas` is not installed;
+    # only the tests that check evaluated formula results are skipped then.
+    formulas = pytest.importorskip("formulas", reason="pip install formulas to evaluate workbook formulas")
     model = formulas.ExcelModel().loads(path_str).finish()
     solution = model.calculate()
     out = {}

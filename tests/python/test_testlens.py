@@ -1,4 +1,3 @@
-import formulas
 import openpyxl
 import pytest
 from docx import Document

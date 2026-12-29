@@ -20,8 +20,8 @@ if (!fs.existsSync(zip)) {
 fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(work, { recursive: true });
 
-const py = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
-const unzip = spawnSync(py, ['-I', '-c', 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', zip, work], {
+// scripts/py.js picks .venv's Python on Windows, Linux or macOS (or the system python3).
+const unzip = spawnSync(process.execPath, [path.join(__dirname, 'py.js'), '-I', '-c', 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', zip, work], {
   stdio: 'inherit',
 });
 if (unzip.status !== 0) process.exit(unzip.status ?? 1);
