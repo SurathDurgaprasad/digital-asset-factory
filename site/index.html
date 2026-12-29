@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greenbar | QA templates for testers</title>
-<meta name="description" content="Test case workbooks, an execution tracker, a Playwright starter and a QA resume kit. Prices in INR.">
+<title>Greenbar | Free QA templates for testers</title>
+<meta name="description" content="Free, open-source test case workbooks, an execution tracker, a Playwright starter and a QA resume kit. MIT licence, direct download, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
@@ -18,18 +18,18 @@
     <nav class="nav" aria-label="Main">
       <a href="index.html#templates">Templates</a>
       <a href="index.html#bundles">Bundles</a>
-      <a href="index.html#licence">Licence</a>
+      <a href="index.html#open-source">Open source</a>
       <a href="index.html#faq">FAQ</a>
-      <a class="cart-link" href="cart.html">Cart <span class="cart-count" data-testid="cart-count">0</span></a>
+      <a class="star-link" href="https://github.com/SurathDurgaprasad/digital-asset-factory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg>Star on GitHub</a>
     </nav>
   </div>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-h">
-    <div class="wrap"><h1 id="hero-h">Ready-made templates for software testers.</h1></div>
+    <div class="wrap"><h1 id="hero-h">Free templates for software testers.</h1></div>
     <div class="wrap sub">
-      <p class="intro">A test case workbook, an execution tracker for Excel, a QA resume kit and a Playwright starter project. Pay once<span id="from-price"></span> and download straight away. Every file is built by script and checked by an automated test suite before it goes in the zip.</p>
-      <div class="acts"><a class="btn mari" href="#templates">See the templates</a><a class="btn line" href="#bundles">Compare bundles</a></div>
+      <p class="intro">A test case workbook, an execution tracker for Excel, a QA resume kit and a Playwright starter project. Download any of them as a zip, with no account and no sign-up. Every file is built by script and checked by an automated test suite before it goes in the zip.</p>
+      <div class="acts"><a class="btn mari" href="#templates">Browse the templates</a><a class="btn line" href="downloads/bundles/all-in.zip" download>Download all four</a></div>
     </div>
     <div class="shelfwrap"><ul class="shelf" id="shelf" aria-label="Templates on the shelf"></ul></div>
     <p class="shelfhint">Pick anything on the shelf to see what is inside. <span class="swipe">Swipe the shelf to see all four.</span></p>
@@ -37,54 +37,69 @@
 
   <section class="sec" id="templates" aria-labelledby="templates-h">
     <div class="wrap">
-      <div class="sechead"><h2 id="templates-h">Templates</h2><p class="section-intro">One-time payment, instant download, yours to edit. The pictures are screenshots of the real files.</p></div>
+      <div class="sechead"><h2 id="templates-h">Templates</h2><p class="section-intro">Free to download, yours to edit. The pictures are screenshots of the real files.</p></div>
       <div class="product-list" id="product-list"></div>
     </div>
   </section>
 
   <section class="sec bundles-sec" id="bundles" aria-labelledby="bundles-h">
     <div class="wrap">
-      <div class="sechead"><h2 id="bundles-h">Bundles</h2><p class="section-intro">Each bundle costs less than buying its templates separately. If a template is already in your cart, adding a bundle that includes it replaces it.</p></div>
+      <div class="sechead"><h2 id="bundles-h">Bundles</h2><p class="section-intro">Want more than one? Each bundle is a single zip with a folder per template.</p></div>
       <div class="table-scroll"><table class="compare" id="compare" aria-label="Bundle comparison"></table></div>
       <p class="scroll-hint">Swipe the table sideways to see every bundle.</p>
     </div>
   </section>
 
-  <section class="sec" id="licence" aria-labelledby="licence-h">
+  <section class="sec oss" id="open-source" aria-labelledby="oss-h">
     <div class="wrap">
-      <div class="sechead"><h2 id="licence-h">Licence terms</h2><p>One licence per person, for personal and commercial work.</p></div>
-      <div class="licence-grid">
-        <div><h3>You can</h3><ul class="ticks"><li>Use the templates for personal and commercial work</li><li>Edit them as much as you like</li><li>Share documents you fill in with your team or clients</li></ul></div>
-        <div><h3>You cannot</h3><ul class="ticks crosses"><li>Resell or sublicense the templates, edited or not</li><li>Upload them to a template marketplace or free download site</li><li>Share one licence across several people</li></ul></div>
+      <div class="sechead"><h2 id="oss-h">Free and open source</h2><p>The templates, the scripts that build them and this site are all in one public repository.</p></div>
+      <div class="oss-grid">
+        <div class="oss-card" id="licence">
+          <h3>MIT licence</h3>
+          <ul class="ticks"><li>Use the templates at work, for clients and for yourself</li><li>Change them as much as you like</li><li>Share them, edited or not, with anyone</li></ul>
+          <p class="oss-small">Keep the copyright and licence notice in LICENSE.txt when you share the template files.</p>
+          <a class="btn line" href="license.html">Read the licence</a>
+        </div>
+        <div class="oss-card term-card">
+          <h3>Build it yourself</h3>
+          <p>Every workbook and document is made by a Python script, so you can change the sample data or add a sheet and rebuild.</p>
+          <pre class="term" aria-label="Commands to build the templates"><code><span>git clone https://github.com/SurathDurgaprasad/digital-asset-factory.git</span>
+<span>cd digital-asset-factory</span>
+<span>pip install -r requirements.txt</span>
+<span>npm run build:assets</span></code></pre>
+        </div>
+        <div class="oss-card star-card">
+          <h3>Help it grow</h3>
+          <p>A star helps other testers find the library. Ideas for new templates, fixes and pull requests are welcome.</p>
+          <div class="oss-acts">
+            <a class="btn get" href="https://github.com/SurathDurgaprasad/digital-asset-factory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg>Star on GitHub</a>
+            <a class="btn line" href="https://github.com/SurathDurgaprasad/digital-asset-factory/issues">Suggest a template</a>
+          </div>
+        </div>
       </div>
-      <p class="licence-more"><a class="btn line" href="license.html">Read the full licence</a></p>
     </div>
   </section>
 
   <section class="sec faq" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="sechead"><h2 id="faq-h">Questions</h2></div>
-      <details><summary>What do I get?</summary><p>A zip file for each template. Bundles give you one zip per template in the bundle. Every product page lists the files and the SHA-256 checksum of the zip, so you can check your download is complete.</p></details>
+      <details><summary>Is it really free?</summary><p>Yes. Every template is a direct download with no account, no email and no payment. They are released under the MIT licence.</p></details>
+      <details><summary>What do I get?</summary><p>A zip file for each template, with the files, a README and the licence. Bundles give you one zip with a folder per template. Every template page lists the files and the SHA-256 checksum of the zip, so you can check your download is complete.</p></details>
       <details><summary>Which software do I need?</summary><p>Workbooks open in Excel 2016 or later, LibreOffice Calc and Google Sheets. Documents open in Word, LibreOffice Writer and Google Docs. The Playwright starter needs Node.js 20 or later.</p></details>
-      <details><summary>Can I use these at work?</summary><p>Yes. The licence covers personal and commercial work, including your employer's and your clients' projects. You can share documents you write with the templates. You cannot resell or give away the templates themselves.</p></details>
-      <details><summary>How does download work?</summary><p>After payment you get one download link per template. Each link is signed and stops working 15 minutes after it is issued. You can ask for fresh links from your order page.</p></details>
+      <details><summary>Can I use these at work?</summary><p>Yes. The MIT licence lets you use, change and share the templates for personal and commercial work, including your employer's and your clients' projects.</p></details>
+      <details><summary>Do you track me?</summary><p>No. The site has no accounts, no forms, no cookies and no analytics. It is static files on GitHub Pages; GitHub may keep its own server logs.</p></details>
       <details><summary>Are the names in the samples real?</summary><p>No. Every person, company, phone number and email address in the sample data is made up. Emails use example.com and phone numbers follow the pattern +91 90000 000XX.</p></details>
-      <details><summary>Why can't I check out?</summary><p>Payments are not set up in this preview of the shop. You can build a cart and compare prices, but the checkout button stays switched off.</p></details>
-      <details><summary>What if a file won't open?</summary><p>Email support@example.com with the file name and the app you used. We will send a fixed file.</p></details>
+      <details><summary>What if a file won't open?</summary><p><a href="https://github.com/SurathDurgaprasad/digital-asset-factory/issues">Open an issue on GitHub</a> with the file name and the app you used, and it will be looked at there.</p></details>
     </div>
   </section>
 </main>
-<div id="toast" class="toast" hidden><span id="toast-text"></span><a class="btn" id="toast-cart" href="cart.html">Open cart</a></div>
-<p class="sr" id="live" role="status" aria-live="polite"></p>
 <footer class="site-footer">
   <div class="wrap">
-    <p><strong>Greenbar</strong>: QA templates from a small independent shop. Prices in INR. All people, companies and figures in the samples are made up.</p>
-    <p><a href="license.html">Licence</a><a href="legal/terms.html">Terms</a><a href="legal/refunds.html">Refunds</a><a href="legal/privacy.html">Privacy</a><a href="index.html#faq">FAQ</a><a href="mailto:support@example.com">support@example.com</a></p>
+    <p><strong>Greenbar</strong>: free, open-source QA templates under the MIT licence. All people, companies and figures in the samples are made up.</p>
+    <p><a href="license.html">Licence</a><a href="index.html#faq">FAQ</a><a href="https://github.com/SurathDurgaprasad/digital-asset-factory">Source on GitHub</a><a href="https://github.com/SurathDurgaprasad/digital-asset-factory/issues">Report a problem</a></p>
   </div>
 </footer>
 <script src="data/catalog.js"></script>
-<script src="js/pricing.js"></script>
-<script src="js/cart.js"></script>
 <script src="js/shelf.js"></script>
 <script src="js/app.js"></script>
 </body>
