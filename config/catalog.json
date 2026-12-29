@@ -1,13 +1,9 @@
 {
-  "currency": "INR",
-  "pricingNotes": "Rounded rupee prices (new seller: rounded prices signal quality). Bundle discounts stay at or under 40%.",
-  "maxBundleDiscountPercent": 40,
   "products": [
     {
       "id": "testlens",
       "name": "TestLens",
       "tagline": "Test cases, defects and traceability in one workbook, plus a test plan and bug report you can hand to anyone.",
-      "priceInr": 800,
       "format": "XLSX + 2 DOCX",
       "claims": [
         "Status, priority and severity are dropdowns, so filters never break on a typo.",
@@ -21,7 +17,6 @@
       "id": "excel-tracker",
       "name": "Excel tracker",
       "tagline": "A test execution tracker whose dashboard counts pass, fail and blocked runs as you type.",
-      "priceInr": 500,
       "format": "XLSX",
       "claims": [
         "Dashboard totals and pass rate are formulas over the execution log, not pasted numbers.",
@@ -35,7 +30,6 @@
       "id": "qa-resume-kit",
       "name": "QA resume kit",
       "tagline": "Two resume layouts for QA engineers, an ATS keyword checklist and a guide to writing bullets that show results.",
-      "priceInr": 600,
       "format": "4 DOCX",
       "claims": [
         "Two layouts: a one-column classic for job portals that parse resumes, and a two-column modern one for referrals.",
@@ -49,7 +43,6 @@
       "id": "playwright-starter",
       "name": "Playwright starter",
       "tagline": "A minimal Playwright + TypeScript project that passes on the first run: page objects, fixtures, retries and traces.",
-      "priceInr": 1000,
       "format": "Project template (ZIP)",
       "claims": [
         "Runs against a demo page shipped in the template, so the first run needs no server or account.",
@@ -65,22 +58,19 @@
       "id": "starter-bundle",
       "name": "Starter bundle",
       "summary": "For a tester setting up a project: write cases in TestLens, then track runs in the tracker.",
-      "products": ["testlens", "excel-tracker"],
-      "priceInr": 1000
+      "products": ["testlens", "excel-tracker"]
     },
     {
       "id": "career-bundle",
       "name": "Career bundle",
       "summary": "For a tester moving into automation: a resume that says so and a project that proves it.",
-      "products": ["qa-resume-kit", "playwright-starter"],
-      "priceInr": 1200
+      "products": ["qa-resume-kit", "playwright-starter"]
     },
     {
       "id": "all-in",
       "name": "All-in",
-      "summary": "Every template in the shop.",
-      "products": ["testlens", "excel-tracker", "qa-resume-kit", "playwright-starter"],
-      "priceInr": 2000
+      "summary": "Every template in the library, in one zip.",
+      "products": ["testlens", "excel-tracker", "qa-resume-kit", "playwright-starter"]
     }
   ]
 }

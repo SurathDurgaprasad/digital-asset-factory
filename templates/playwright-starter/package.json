@@ -2,6 +2,7 @@
   "name": "playwright-starter",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Minimal Playwright + TypeScript starter: page objects, fixtures, retries and traces.",
   "scripts": {
     "test": "playwright test",

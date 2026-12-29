@@ -1,4 +1,4 @@
-"""Build every product, zip each one, build bundle zips, write checksums and storefront data."""
+"""Build every product, zip each one, build bundle zips, write checksums and the library's data."""
 import json
 import shutil
 from datetime import datetime, timezone
@@ -68,9 +68,12 @@ def build_all(out: Path, catalog=None, log=lambda *_: None):
     previews.write_previews(out / "previews", TEMPLATE_DIR)
 
     site_catalog = dict(catalog)
-    site_catalog["checksums"] = {
-        pid: {"sha256": sha256_file(out / "zips" / f"{pid}.zip"), "bytes": (out / "zips" / f"{pid}.zip").stat().st_size}
-        for pid in products
+    def stats(zpath):
+        return {"sha256": sha256_file(zpath), "bytes": zpath.stat().st_size}
+
+    site_catalog["checksums"] = {pid: stats(out / "zips" / f"{pid}.zip") for pid in products}
+    site_catalog["bundleChecksums"] = {
+        b["id"]: stats(out / "zips" / "bundles" / f"{b['id']}.zip") for b in catalog["bundles"]
     }
     site_catalog["generatedAt"] = generated
     (out / "site-data").mkdir(parents=True, exist_ok=True)

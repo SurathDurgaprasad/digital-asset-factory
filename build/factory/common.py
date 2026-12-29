@@ -13,26 +13,33 @@ INK = "13233A"
 HEADER_FILL = PatternFill("solid", fgColor="13233A")
 HEADER_FONT = Font(name=FONT, bold=True, color="FFFFFF", size=10)
 BODY_FONT = Font(name=FONT, size=10)
-INPUT_FILL = PatternFill("solid", fgColor="FFF7D6")  # cells the buyer fills in
+INPUT_FILL = PatternFill("solid", fgColor="FFF7D6")  # cells the user fills in
 THIN = Side(style="thin", color="C9D2DC")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 WRAP = Alignment(wrap_text=True, vertical="top")
 FIXED_TIME = datetime(2026, 12, 1, 9, 0, 0)  # stable document metadata
 
-LICENSE_TEXT = """QA Template Shop - Licence (single buyer)
+LICENSE_TEXT = """MIT License
 
-You may use these files for personal and commercial work: your own projects, your employer's
-projects and client projects. You may edit them as much as you like.
+Copyright (c) 2026 Surath Durgaprasad
 
-You may not resell, sublicense, or share the original or edited template files as a template,
-in a template marketplace, or in a free download. Sharing a filled-in document (for example a
-test plan you wrote using the template) with your team or client is fine.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-One licence covers one person. Teams buying for several people need one licence per person.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-All sample names, companies, phone numbers and email addresses in these files are made up.
-
-Files are provided as-is, without warranty.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 """
 
 
@@ -52,7 +59,7 @@ def set_widths(ws, widths):
 
 def stamp_workbook(wb, title):
     wb.properties.title = title
-    wb.properties.creator = "QA Template Shop"
+    wb.properties.creator = "Greenbar"
     wb.properties.created = FIXED_TIME
     wb.properties.modified = FIXED_TIME
 
@@ -78,15 +85,15 @@ def new_document(title):
             rfonts.set(qn("w:hAnsi"), FONT)
     cp = doc.core_properties
     cp.title = title
-    cp.author = "QA Template Shop"
+    cp.author = "Greenbar"
     cp.created = FIXED_TIME
     cp.modified = FIXED_TIME
-    cp.last_modified_by = "QA Template Shop"
+    cp.last_modified_by = "Greenbar"
     return doc
 
 
 def placeholder(paragraph, text):
-    """Grey italic hint text the buyer replaces."""
+    """Grey italic hint text the user replaces."""
     run = paragraph.add_run(text)
     run.italic = True
     run.font.color.rgb = RGBColor(0x6B, 0x77, 0x85)
@@ -116,7 +123,7 @@ def field_table(doc, rows, label_fill="E8EDF2"):
 
 def readme_text(name, lines):
     body = "\n".join(lines)
-    return f"{name}\n{'=' * len(name)}\n\n{body}\n\nSample data in these files is made up. See LICENSE.txt for usage terms.\n"
+    return f"{name}\n{'=' * len(name)}\n\n{body}\n\nSample data in these files is made up. Free to use, change and share under the MIT licence (LICENSE.txt).\n"
 
 
 def center(paragraph):

@@ -1,21 +1,26 @@
 {
   "name": "digital-asset-factory",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Storefront and build pipeline for downloadable QA templates and bundles (payments disabled stub).",
-  "license": "UNLICENSED",
+  "description": "Greenbar: a free, open-source library of QA templates and the scripts that build them.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SurathDurgaprasad/digital-asset-factory.git"
+  },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build:assets": "node scripts/py.js build/build_assets.py && node scripts/render-previews.js",
+    "build:assets": "node scripts/py.js build/build_assets.py",
+    "build:previews": "node scripts/render-previews.js",
     "test": "npm run test:node && npm run test:py && npm run test:starter && npm run test:e2e",
     "test:node": "node --test \"tests/node/*.test.js\"",
     "test:py": "node scripts/py.js -m pytest tests/python -q",
     "test:starter": "node scripts/run-starter-test.js",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.js",
     "serve": "node scripts/serve.js",
-    "check:ready": "node scripts/check-ready.js"
+    "check:site": "node scripts/check-site.js"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1"
