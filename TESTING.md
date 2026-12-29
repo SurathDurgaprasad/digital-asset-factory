@@ -151,3 +151,9 @@ from `file://`, where checkout always stays off.
 - During development, one browser close took about 30 s while another project on the machine was
   rendering video with the same headless chromium. It did not recur in the recorded runs; the
   starter runner has a 3-minute hard timeout so a hung browser cannot stall the suite forever.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`npm ci`, then `npm run test:node`: 62 passed. `npm run test:py`: 42 passed. Not run: `npm run build:assets` (preview images), `npm run test:starter` and `npm run test:e2e`, which need Playwright Chromium; browser downloads are blocked on that machine.
